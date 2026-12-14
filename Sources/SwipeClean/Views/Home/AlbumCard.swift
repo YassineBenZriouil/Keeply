@@ -4,9 +4,6 @@ import Photos
 struct AlbumCard: View {
     let source: AlbumSource
     let photoCount: Int
-    /// Draws a lock instead of the chevron. The card still taps through — it opens
-    /// the paywall rather than the feature, so the row never looks broken.
-    var isLocked: Bool = false
     let onTap: () -> Void
 
     /// Injected so previews and tests are not forced to touch a real library.
@@ -80,12 +77,7 @@ struct AlbumCard: View {
                         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 }
 
-                if isLocked {
-                    Image(systemName: "lock.fill")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.tint)
-                        .accessibilityLabel("Requires SwipeClean Pro")
-                } else if !isEmpty {
+                if !isEmpty {
                     Image(systemName: "chevron.right")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.tertiary)
@@ -96,9 +88,7 @@ struct AlbumCard: View {
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(PressDownButtonStyle())
-        // A locked row must stay tappable even with nothing to show yet, because
-        // its tap opens the paywall rather than the album.
-        .disabled(isEmpty && !isLocked)
+        .disabled(isEmpty)
         .task(id: source) {
             guard !isEmpty, previewAsset == nil else { return }
             // Off the main thread: a PhotoKit fetch against a large library is

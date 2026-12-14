@@ -1,15 +1,12 @@
 import SwiftUI
 import UIKit
-import StoreKit
 
 struct SettingsView: View {
     @EnvironmentObject private var sessionTracker: SessionTracker
     @EnvironmentObject private var deleteManager: DeleteManager
     @EnvironmentObject private var streakManager: StreakManager
     @EnvironmentObject private var milestoneTracker: MilestoneTracker
-    @EnvironmentObject private var proManager: ProManager
 
-    @State private var showPaywall = false
     @Environment(\.dismiss) private var dismiss
 
     @AppStorage(SettingsKeys.sortOrder) private var sortOrder: String = PhotoSortOrder.newestFirst.rawValue
@@ -29,57 +26,9 @@ struct SettingsView: View {
         return "\(version) (\(build))"
     }
 
-    /// Asks StoreKit for the system rating prompt. iOS rate-limits this, so it
-    /// may be a no-op — which is still better than a dead App Store link.
-    private func requestAppReview() {
-        guard let scene = UIApplication.shared.connectedScenes
-            .compactMap({ $0 as? UIWindowScene })
-            .first(where: { $0.activationState == .foregroundActive })
-        else { return }
-        SKStoreReviewController.requestReview(in: scene)
-    }
-
     var body: some View {
         NavigationStack {
             List {
-                // MARK: - Pro
-                Section {
-                    if proManager.isPro {
-                        LabeledContent {
-                            Text("Unlocked")
-                                .foregroundStyle(.secondary)
-                        } label: {
-                            Label("SwipeClean Pro", systemImage: "checkmark.seal.fill")
-                        }
-                    } else {
-                        Button {
-                            showPaywall = true
-                        } label: {
-                            HStack {
-                                Label("Unlock SwipeClean Pro", systemImage: "sparkles")
-                                Spacer()
-                                Text(proManager.displayPrice)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-
-                        // Apple requires a restore path that is reachable without
-                        // making a purchase first.
-                        Button("Restore Purchase") {
-                            Task { await proManager.restore() }
-                        }
-                        .disabled(proManager.isWorking)
-                    }
-                } header: {
-                    Text("Pro")
-                } footer: {
-                    if proManager.isPro {
-                        Text("Smart Cleanup, Similar Photos, Auto Clean Rules, and Supercut are unlocked on every device signed in to your Apple Account.")
-                    } else {
-                        Text("Swiping and batch deletion are always free. Pro adds Smart Cleanup, Similar Photos, Auto Clean Rules, and Supercut for a one-time purchase.")
-                    }
-                }
-
                 // MARK: - Sorting
                 Section {
                     Picker("Sort photos by", selection: $sortOrder) {
@@ -208,20 +157,8 @@ struct SettingsView: View {
                     LabeledContent("Version", value: appVersion)
                     LabeledContent("Made by", value: "NoSleepLab")
 
-                    // Uses the system review prompt rather than a hardcoded App
-                    // Store URL, so there is no placeholder ID to go stale.
-                    Button {
-                        requestAppReview()
-                    } label: {
-                        Label("Rate SwipeClean", systemImage: "star")
-                    }
-
                     Link(destination: SwipeCleanLinks.privacy) {
                         Label("Privacy Policy", systemImage: "hand.raised")
-                    }
-
-                    Link(destination: SwipeCleanLinks.terms) {
-                        Label("Terms of Use", systemImage: "doc.text")
                     }
 
                     Link(destination: SwipeCleanLinks.support) {
@@ -230,9 +167,6 @@ struct SettingsView: View {
                 } header: {
                     Text("About")
                 }
-            }
-            .sheet(isPresented: $showPaywall) {
-                PaywallView(pro: proManager)
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
@@ -293,4 +227,10 @@ struct SettingsView: View {
 
 #Preview {
     SettingsView()
+}
+
+/// Canonical destinations for the app's privacy and support pages.
+enum SwipeCleanLinks {
+    static let privacy = URL(string: "https://nosleeplab.com/swipeclean/privacy")!
+    static let support = URL(string: "https://nosleeplab.com/swipeclean/support")!
 }

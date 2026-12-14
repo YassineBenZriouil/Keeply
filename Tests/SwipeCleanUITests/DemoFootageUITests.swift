@@ -23,7 +23,6 @@ final class DemoFootageUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = [
             "-hasSeenOnboarding", "YES",
-            "-scForcePro", "YES",
             "-scScreen", "swipe",
         ]
         app.launch()

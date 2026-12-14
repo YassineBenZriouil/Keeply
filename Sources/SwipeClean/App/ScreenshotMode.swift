@@ -11,7 +11,7 @@ import Photos
 /// never moves the real pointer.
 ///
 ///     xcrun simctl launch <udid> com.nosleeplab.SwipeClean \
-///       -hasSeenOnboarding YES -scScreen swipe -scForcePro YES
+///       -hasSeenOnboarding YES -scScreen swipe
 ///
 /// The whole file is inside `#if DEBUG`, so none of it exists in the Release
 /// build that gets archived for the App Store.
@@ -23,7 +23,6 @@ enum ScreenshotMode {
         case swipe
         case storage
         case achievements
-        case paywall
         case settings
         case similar
         case supercut
@@ -34,14 +33,8 @@ enum ScreenshotMode {
         return Screen(rawValue: raw)
     }
 
-    /// Treat Pro as unlocked, so the gated features can be photographed for the
-    /// store listing without a sandbox purchase on every capture run.
-    static var forcesPro: Bool {
-        UserDefaults.standard.bool(forKey: "scForcePro")
-    }
-
     /// True whenever the app was launched by the capture script at all.
-    static var isActive: Bool { screen != nil || forcesPro }
+    static var isActive: Bool { screen != nil }
 }
 
 /// Reports photo access as already granted.

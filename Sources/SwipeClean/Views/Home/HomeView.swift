@@ -12,10 +12,7 @@ struct HomeView: View {
     @EnvironmentObject private var deleteManager: DeleteManager
     @EnvironmentObject private var streakManager: StreakManager
     @EnvironmentObject private var milestoneTracker: MilestoneTracker
-    @EnvironmentObject private var proManager: ProManager
 
-    /// Non-nil while the paywall is up; carries the feature that triggered it.
-    @State private var paywallFeature: ProFeature?
     @State private var showSettings = false
     @State private var showAchievements = false
     @State private var navigationPath = NavigationPath()
@@ -210,9 +207,6 @@ struct HomeView: View {
                     .environmentObject(streakManager)
                     .environmentObject(milestoneTracker)
             }
-            .sheet(item: $paywallFeature) { feature in
-                PaywallView(pro: proManager, highlighted: feature)
-            }
             .sheet(isPresented: $showAchievements) {
                 AchievementsView()
                     .environmentObject(milestoneTracker)
@@ -290,8 +284,6 @@ struct HomeView: View {
             showSettings = true
         case .achievements:
             showAchievements = true
-        case .paywall:
-            paywallFeature = .smartCleanup
         case .storage, .swipe, .similar, .supercut:
             // These need the album list, which arrives asynchronously.
             Task { @MainActor in
@@ -335,9 +327,8 @@ struct HomeView: View {
             .textCase(.uppercase)
     }
 
-    /// One album section. The three sections were byte-for-byte copies of each
-    /// other apart from their stagger offset, which is how the Pro gate would have
-    /// had to be written three times.
+    /// One album section. The three sections share one builder and differ only in
+    /// their stagger offset.
     ///
     /// - Parameter startingAt: how many cards precede this section, so the reveal
     ///   stagger continues across sections instead of restarting.
@@ -358,18 +349,11 @@ struct HomeView: View {
     }
 
     private func albumCard(_ info: AlbumSourceInfo, staggerIndex: Int) -> some View {
-        let lockedFeature = proManager.isPro ? nil : proManager.feature(for: info.source)
-
-        return AlbumCard(
+        AlbumCard(
             source: info.source,
-            photoCount: info.count,
-            isLocked: lockedFeature != nil
+            photoCount: info.count
         ) {
-            if let lockedFeature {
-                paywallFeature = lockedFeature
-            } else {
-                navigationPath.append(info)
-            }
+            navigationPath.append(info)
         }
         .contextMenu {
             Button {
@@ -382,19 +366,12 @@ struct HomeView: View {
             }
 
             Button {
-                if proManager.isLocked(.supercut) {
-                    paywallFeature = .supercut
-                } else {
-                    supercutTarget = SupercutNavItem(
-                        albumSource: info.source,
-                        photoCount: info.count
-                    )
-                }
-            } label: {
-                Label(
-                    proManager.isLocked(.supercut) ? "Create Supercut (Pro)" : "Create Supercut",
-                    systemImage: proManager.isLocked(.supercut) ? "lock.fill" : "film"
+                supercutTarget = SupercutNavItem(
+                    albumSource: info.source,
+                    photoCount: info.count
                 )
+            } label: {
+                Label("Create Supercut", systemImage: "film")
             }
         }
         .opacity(cardsVisible ? 1 : 0)
