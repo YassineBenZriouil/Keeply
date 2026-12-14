@@ -1,6 +1,6 @@
-name: SwipeClean
+name: Keeply
 options:
-  bundleIdPrefix: com.nosleeplab
+  bundleIdPrefix: com.ybz
   deploymentTarget:
     iOS: "16.0"
   xcodeVersion: "15.0"
@@ -10,27 +10,30 @@ settings:
   base:
     SWIFT_VERSION: "5.9"
     TARGETED_DEVICE_FAMILY: "1"
-    INFOPLIST_FILE: Sources/SwipeClean/Info.plist
+    INFOPLIST_FILE: Sources/Keeply/Info.plist
     SDKROOT: iphoneos
     SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
+    DEVELOPMENT_TEAM: 4YYKUV3XX3
+    CODE_SIGN_STYLE: Automatic
     # App Store Connect rejects uploads with no version/build. Bump
     # CURRENT_PROJECT_VERSION for every upload of the same MARKETING_VERSION.
     MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
 
 targets:
-  SwipeClean:
+  Keeply:
     type: application
     platform: iOS
     sources:
-      - path: Sources/SwipeClean
+      - path: Sources/Keeply
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.nosleeplab.SwipeClean
-        INFOPLIST_FILE: Sources/SwipeClean/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.ybz.Keeply
+        INFOPLIST_FILE: Sources/Keeply/Info.plist
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         GENERATE_INFOPLIST_FILE: true
-        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "SwipeClean needs access to your photo library so you can swipe through photos to keep or delete them."
+        INFOPLIST_KEY_CFBundleDisplayName: Keeply
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "Keeply needs access to your photo library so you can swipe through photos to keep or delete them."
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: true
         INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: true
         INFOPLIST_KEY_UILaunchScreen_Generation: true
@@ -44,59 +47,59 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
     dependencies: []
 
-  SwipeCleanTests:
+  KeeplyTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - path: Tests/SwipeCleanTests
+      - path: Tests/KeeplyTests
     dependencies:
-      - target: SwipeClean
+      - target: Keeply
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.nosleeplab.SwipeCleanTests
+        PRODUCT_BUNDLE_IDENTIFIER: com.ybz.KeeplyTests
         GENERATE_INFOPLIST_FILE: true
 
   # Exists to answer the system photo-permission alert, which no simctl command
-  # can dismiss. Deliberately kept out of the SwipeClean scheme's test action so
+  # can dismiss. Deliberately kept out of the Keeply scheme's test action so
   # `xcodebuild test` stays fast and headless.
-  SwipeCleanUITests:
+  KeeplyUITests:
     type: bundle.ui-testing
     platform: iOS
     sources:
-      - path: Tests/SwipeCleanUITests
+      - path: Tests/KeeplyUITests
     dependencies:
-      - target: SwipeClean
+      - target: Keeply
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.nosleeplab.SwipeCleanUITests
+        PRODUCT_BUNDLE_IDENTIFIER: com.ybz.KeeplyUITests
         GENERATE_INFOPLIST_FILE: true
-        TEST_TARGET_NAME: SwipeClean
+        TEST_TARGET_NAME: Keeply
 
 schemes:
   # Photo permission grant for the screenshot pipeline. Separate from the main
   # scheme so `xcodebuild test` never launches a UI test.
-  SwipeCleanPermission:
+  KeeplyPermission:
     build:
       targets:
-        SwipeClean: all
-        SwipeCleanUITests: [test]
+        Keeply: all
+        KeeplyUITests: [test]
     test:
       config: Debug
       targets:
-        - SwipeCleanUITests
+        - KeeplyUITests
 
-  SwipeClean:
+  Keeply:
     build:
       targets:
-        SwipeClean: all
-        SwipeCleanTests: [test]
+        Keeply: all
+        KeeplyTests: [test]
     run:
       config: Debug
     test:
       config: Debug
       gatherCoverageData: true
       targets:
-        - SwipeCleanTests
+        - KeeplyTests
     profile:
       config: Release
     analyze:

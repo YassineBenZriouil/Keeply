@@ -1,0 +1,835 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		03127E32B33F3E835EF9B824 /* CardStackLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = D60149EFBC787A88CFF56F11 /* CardStackLayout.swift */; };
+		049260887DA82F60B983DAA9 /* SwipeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D68CDD680F9D6AE5ECC8D45 /* SwipeView.swift */; };
+		083CD61AAB6E0722F7870F8A /* SettingsTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADC28FB821C662894BB37BC3 /* SettingsTypes.swift */; };
+		0863D5D4D2FBA94B1B9927B7 /* SwipeGestureCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 706D758D8EF41D542FAC322F /* SwipeGestureCalculator.swift */; };
+		0D5C1A7345D0023CDFAEED3A /* HomeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F699800C34E29AC939B095C /* HomeTests.swift */; };
+		0FE3D84D6EEFAD2165AC0DC3 /* ScreenshotMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C7E533872E6D7F8CBB62824 /* ScreenshotMode.swift */; };
+		1025943809185BA5F0641F23 /* HistoryPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2FA27F569B6F9A9CBC3F016 /* HistoryPanelView.swift */; };
+		1386EE3F9889F916DFB7113A /* BulkSelectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4637CC38271FD12958A8B4FF /* BulkSelectView.swift */; };
+		14EFB698D5670B2F4D5087AC /* ReminderManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBF1871BD1E9CA5DE9230FEE /* ReminderManager.swift */; };
+		1BF096F197547A2D71C9A0A2 /* Protocols.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27B514114D32A3D55E57C85D /* Protocols.swift */; };
+		203ACD1BBF631E6CABBD75B7 /* PhotoDetailOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B35153A30305DC7747CDF32 /* PhotoDetailOverlay.swift */; };
+		221A838873CF34B81DECCC37 /* MusicPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EECB2C6B83B803ED4683D99 /* MusicPicker.swift */; };
+		29383F98C29EB056DED4BCAE /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD019DF868DACE689A463D62 /* HomeView.swift */; };
+		2CD8F91B65C4465F129CF164 /* AssetThumbnailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADBBCE243AEBDAF58A3C0701 /* AssetThumbnailView.swift */; };
+		2CF0BCB1938A5D6E192664F0 /* SupercutPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 304526AC61DE79A7E3AD8183 /* SupercutPreviewView.swift */; };
+		37707A856F333151F4E4E017 /* DeleteManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D0094EF9D01E5BC25E7BF73 /* DeleteManager.swift */; };
+		3C129535F7895CF42415CD89 /* ComparisonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A89616A1391CE40371B2ECF /* ComparisonView.swift */; };
+		41C0937736372851CA6B859C /* SwipeFormatters.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8746F4610E1BF96B4ED7285C /* SwipeFormatters.swift */; };
+		4667982D9915F3E858D6097C /* SessionTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = E01031A7FF97C7CB828D0089 /* SessionTracker.swift */; };
+		4905E8E65C3EA29753EC1C7F /* RegressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F63C4FE4F6EA1BDFFD321740 /* RegressionTests.swift */; };
+		49D89622D6C2F9F926BDB31C /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 595C37AB5B5145D2CBE5D1CE /* PrivacyInfo.xcprivacy */; };
+		4AFD8413E13E0395FEA33583 /* AlbumSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1D60A3ADDF87B133E1F1B80 /* AlbumSource.swift */; };
+		4C4F6AFBF6C59C23A5E07180 /* StorageBreakdownView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA3514139278051CBE29CD36 /* StorageBreakdownView.swift */; };
+		506DC41A123CEB977DC91A9A /* DeletionReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AD4485CFED3FEFE465EA9CB /* DeletionReviewView.swift */; };
+		5E5B01E4F2B6A04636C3E0D1 /* SwipeCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD68D5FC7A8652287A74A352 /* SwipeCoordinator.swift */; };
+		6428D8C7520B2CB8D96BAA46 /* SimilarPhotoFinder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B0385928ECB9BDA46615674 /* SimilarPhotoFinder.swift */; };
+		7193D9EA71896ADC5AE0CEF4 /* ReviewGridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 248CDEE4E962DEA8F13E1EC9 /* ReviewGridView.swift */; };
+		7C55B467A8C17E35890B8EFD /* SupercutProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E97A658D4B4539F0E03B056 /* SupercutProgressView.swift */; };
+		7F00E85FACE7AE7653559FD1 /* OnboardingPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85BF1866C00D9E0665CF679D /* OnboardingPage.swift */; };
+		81133473501C9B4A9672618A /* KeeplyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E23CBDE0717FED76B6CE955E /* KeeplyApp.swift */; };
+		8261C21B849A33B300692BC1 /* SupercutSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C60ABC0E847D3535E47CC16F /* SupercutSettingsView.swift */; };
+		83CFD2EC017D681D1B5A064F /* ShareItemLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = C62CDAA51C5CCA7B373FB7CA /* ShareItemLoader.swift */; };
+		919301E5C55A22E5ED9065BA /* DemoFootageUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3381C92B005A71BEA4F0B04 /* DemoFootageUITests.swift */; };
+		9266197F0127EFFADEF351CB /* StatsCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63F59AE2343AFE6F7229D84E /* StatsCard.swift */; };
+		93DFD239BD2D6452C50B473B /* SwipeCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DD46374242EB9E4F1581657 /* SwipeCardView.swift */; };
+		9C4049C3BE9982AE81E38A76 /* ShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF221092D88C6C42F93F31FE /* ShareSheet.swift */; };
+		A82A10567BE0805EF18D1EAC /* StorageFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EDF37EC9EA0FEF24B4FADAD /* StorageFormatter.swift */; };
+		AA596FF80388E0471F5BD1B4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 38F0DE0411B0B0663B756BF3 /* Assets.xcassets */; };
+		B0F698C87121C0534D0B6BC9 /* PermissionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E73D45C83BCFF7220F3FDA4 /* PermissionManager.swift */; };
+		B42B3BB3856C33A36829A41A /* SwipeHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FB68A84D485AC5C24D6A66C /* SwipeHistory.swift */; };
+		B602C93A613177F8EB7EE8A7 /* SwipeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9E8C2BED3EA9A0E141E89B0 /* SwipeTests.swift */; };
+		BBD531FF1E0D0E4DC6375E58 /* PhotoPermissionUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 683EC378B274396AE76A14E4 /* PhotoPermissionUITests.swift */; };
+		C1547C53C9FAE6E70391648A /* AlbumSourceGrouper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DB9E6FB964F7F85B86CC878 /* AlbumSourceGrouper.swift */; };
+		C50B1DB89724EFE311E49936 /* CleanupRule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18A4D1B31A6548783BC94D75 /* CleanupRule.swift */; };
+		C5A2A90511EED260351418CB /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F6B0EBD2B89061C99CB91BB /* SettingsView.swift */; };
+		CB2DD5BC001A0DC4DAFF7853 /* AutoCleanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E018E45286038F1CC490655C /* AutoCleanView.swift */; };
+		CF9B261DF593E7835E029F09 /* PhotoAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = E46930B173D702AEEDE01380 /* PhotoAnalyzer.swift */; };
+		D08BAF7ABFB42319BD328184 /* CleanupRuleEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6ABC6B491369524D51A665B2 /* CleanupRuleEngine.swift */; };
+		DB18CEADA44BFA2C65B5891C /* PhotoItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87720B3126681922D5150CD5 /* PhotoItem.swift */; };
+		DC8E9497394300FD73A0CFE2 /* AlbumCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53D1B65A414881C0CCCD4C95 /* AlbumCard.swift */; };
+		E5B8183A7663C756D4B7784E /* PhotoLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E28648F167A9E638E653CB /* PhotoLoader.swift */; };
+		E6CF17A351409854382F092C /* CoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A770B71252D3823502310B9 /* CoreTests.swift */; };
+		EC1BCF2C0B6C9B68A752407B /* CardStack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7266ED579732BB15386E8183 /* CardStack.swift */; };
+		F0A5C782EDD3BEAF7EB4E2EC /* SessionCompleteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFABD6948A2C0FF5ECC5E92E /* SessionCompleteView.swift */; };
+		F4E5C134D3B48BB802E21F28 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DDCE2B10D48B416DAD30337 /* OnboardingView.swift */; };
+		F5B42663342ADAC8395A784D /* SupercutComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3DBBD76C5043F67CA82D3C1 /* SupercutComposer.swift */; };
+		FC620DAADECF0B46C6D2C57F /* PhotoAccessGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A223F79FE3F08BD2A8B26A60 /* PhotoAccessGate.swift */; };
+		FD763823D5B154D491374067 /* AlbumProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEA179F020F3A98B24307FA0 /* AlbumProvider.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		054A1E1C55F55BDC978555AD /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5FEFEA938EBCE92D45607AB5 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BB33EB951C8CDE4D25149FB0;
+			remoteInfo = Keeply;
+		};
+		717EECCEB4E323FAF8532DF8 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5FEFEA938EBCE92D45607AB5 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BB33EB951C8CDE4D25149FB0;
+			remoteInfo = Keeply;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0A89616A1391CE40371B2ECF /* ComparisonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComparisonView.swift; sourceTree = "<group>"; };
+		0B0385928ECB9BDA46615674 /* SimilarPhotoFinder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimilarPhotoFinder.swift; sourceTree = "<group>"; };
+		0F699800C34E29AC939B095C /* HomeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeTests.swift; sourceTree = "<group>"; };
+		18A4D1B31A6548783BC94D75 /* CleanupRule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleanupRule.swift; sourceTree = "<group>"; };
+		1EECB2C6B83B803ED4683D99 /* MusicPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicPicker.swift; sourceTree = "<group>"; };
+		248CDEE4E962DEA8F13E1EC9 /* ReviewGridView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewGridView.swift; sourceTree = "<group>"; };
+		27B514114D32A3D55E57C85D /* Protocols.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Protocols.swift; sourceTree = "<group>"; };
+		2A770B71252D3823502310B9 /* CoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreTests.swift; sourceTree = "<group>"; };
+		2D0094EF9D01E5BC25E7BF73 /* DeleteManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteManager.swift; sourceTree = "<group>"; };
+		2DDCE2B10D48B416DAD30337 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		304526AC61DE79A7E3AD8183 /* SupercutPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupercutPreviewView.swift; sourceTree = "<group>"; };
+		38F0DE0411B0B0663B756BF3 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		3AD4485CFED3FEFE465EA9CB /* DeletionReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeletionReviewView.swift; sourceTree = "<group>"; };
+		3FB68A84D485AC5C24D6A66C /* SwipeHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeHistory.swift; sourceTree = "<group>"; };
+		4637CC38271FD12958A8B4FF /* BulkSelectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BulkSelectView.swift; sourceTree = "<group>"; };
+		53D1B65A414881C0CCCD4C95 /* AlbumCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumCard.swift; sourceTree = "<group>"; };
+		595C37AB5B5145D2CBE5D1CE /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		5DB9E6FB964F7F85B86CC878 /* AlbumSourceGrouper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumSourceGrouper.swift; sourceTree = "<group>"; };
+		63F59AE2343AFE6F7229D84E /* StatsCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsCard.swift; sourceTree = "<group>"; };
+		683EC378B274396AE76A14E4 /* PhotoPermissionUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoPermissionUITests.swift; sourceTree = "<group>"; };
+		6ABC6B491369524D51A665B2 /* CleanupRuleEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleanupRuleEngine.swift; sourceTree = "<group>"; };
+		6E73D45C83BCFF7220F3FDA4 /* PermissionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionManager.swift; sourceTree = "<group>"; };
+		6F6B0EBD2B89061C99CB91BB /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		706D758D8EF41D542FAC322F /* SwipeGestureCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeGestureCalculator.swift; sourceTree = "<group>"; };
+		7266ED579732BB15386E8183 /* CardStack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardStack.swift; sourceTree = "<group>"; };
+		7B35153A30305DC7747CDF32 /* PhotoDetailOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoDetailOverlay.swift; sourceTree = "<group>"; };
+		7DD46374242EB9E4F1581657 /* SwipeCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeCardView.swift; sourceTree = "<group>"; };
+		7E97A658D4B4539F0E03B056 /* SupercutProgressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupercutProgressView.swift; sourceTree = "<group>"; };
+		85BF1866C00D9E0665CF679D /* OnboardingPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingPage.swift; sourceTree = "<group>"; };
+		8746F4610E1BF96B4ED7285C /* SwipeFormatters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeFormatters.swift; sourceTree = "<group>"; };
+		87720B3126681922D5150CD5 /* PhotoItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoItem.swift; sourceTree = "<group>"; };
+		8EDF37EC9EA0FEF24B4FADAD /* StorageFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageFormatter.swift; sourceTree = "<group>"; };
+		91C802F5A1C6F12D488309C0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		9C7E533872E6D7F8CBB62824 /* ScreenshotMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotMode.swift; sourceTree = "<group>"; };
+		9D68CDD680F9D6AE5ECC8D45 /* SwipeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeView.swift; sourceTree = "<group>"; };
+		A223F79FE3F08BD2A8B26A60 /* PhotoAccessGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoAccessGate.swift; sourceTree = "<group>"; };
+		ADBBCE243AEBDAF58A3C0701 /* AssetThumbnailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetThumbnailView.swift; sourceTree = "<group>"; };
+		ADC28FB821C662894BB37BC3 /* SettingsTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTypes.swift; sourceTree = "<group>"; };
+		AE84D71FB3F61202888E8EF0 /* Keeply.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Keeply.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AEA179F020F3A98B24307FA0 /* AlbumProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumProvider.swift; sourceTree = "<group>"; };
+		B1E28648F167A9E638E653CB /* PhotoLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoLoader.swift; sourceTree = "<group>"; };
+		B3381C92B005A71BEA4F0B04 /* DemoFootageUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoFootageUITests.swift; sourceTree = "<group>"; };
+		B3DBBD76C5043F67CA82D3C1 /* SupercutComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupercutComposer.swift; sourceTree = "<group>"; };
+		B548E69D2F0643E7F5E5DC7E /* KeeplyUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = KeeplyUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		BF8EE2634FE8BFCF529CBC06 /* KeeplyTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = KeeplyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		BFABD6948A2C0FF5ECC5E92E /* SessionCompleteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionCompleteView.swift; sourceTree = "<group>"; };
+		C2FA27F569B6F9A9CBC3F016 /* HistoryPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryPanelView.swift; sourceTree = "<group>"; };
+		C60ABC0E847D3535E47CC16F /* SupercutSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupercutSettingsView.swift; sourceTree = "<group>"; };
+		C62CDAA51C5CCA7B373FB7CA /* ShareItemLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareItemLoader.swift; sourceTree = "<group>"; };
+		C9E8C2BED3EA9A0E141E89B0 /* SwipeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeTests.swift; sourceTree = "<group>"; };
+		CF221092D88C6C42F93F31FE /* ShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareSheet.swift; sourceTree = "<group>"; };
+		D1D60A3ADDF87B133E1F1B80 /* AlbumSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumSource.swift; sourceTree = "<group>"; };
+		D60149EFBC787A88CFF56F11 /* CardStackLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardStackLayout.swift; sourceTree = "<group>"; };
+		DA3514139278051CBE29CD36 /* StorageBreakdownView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageBreakdownView.swift; sourceTree = "<group>"; };
+		DD68D5FC7A8652287A74A352 /* SwipeCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeCoordinator.swift; sourceTree = "<group>"; };
+		E01031A7FF97C7CB828D0089 /* SessionTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionTracker.swift; sourceTree = "<group>"; };
+		E018E45286038F1CC490655C /* AutoCleanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoCleanView.swift; sourceTree = "<group>"; };
+		E23CBDE0717FED76B6CE955E /* KeeplyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeeplyApp.swift; sourceTree = "<group>"; };
+		E46930B173D702AEEDE01380 /* PhotoAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoAnalyzer.swift; sourceTree = "<group>"; };
+		F63C4FE4F6EA1BDFFD321740 /* RegressionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegressionTests.swift; sourceTree = "<group>"; };
+		FBF1871BD1E9CA5DE9230FEE /* ReminderManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderManager.swift; sourceTree = "<group>"; };
+		FD019DF868DACE689A463D62 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		1A2571628C3A8D73C4ED5B5F /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				6F6B0EBD2B89061C99CB91BB /* SettingsView.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		281392E5BDA6699DE1C1A26F /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				38F0DE0411B0B0663B756BF3 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		2EE4BC407D2A06F8066A72C3 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				D1D60A3ADDF87B133E1F1B80 /* AlbumSource.swift */,
+				5DB9E6FB964F7F85B86CC878 /* AlbumSourceGrouper.swift */,
+				18A4D1B31A6548783BC94D75 /* CleanupRule.swift */,
+				85BF1866C00D9E0665CF679D /* OnboardingPage.swift */,
+				87720B3126681922D5150CD5 /* PhotoItem.swift */,
+				ADC28FB821C662894BB37BC3 /* SettingsTypes.swift */,
+				8EDF37EC9EA0FEF24B4FADAD /* StorageFormatter.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		50E9DF0CEE498933CD563CB2 /* Keeply */ = {
+			isa = PBXGroup;
+			children = (
+				91C802F5A1C6F12D488309C0 /* Info.plist */,
+				595C37AB5B5145D2CBE5D1CE /* PrivacyInfo.xcprivacy */,
+				E44188B5FEA0826188B96108 /* App */,
+				CBBD1B6EED96FA91B4F75175 /* Core */,
+				2EE4BC407D2A06F8066A72C3 /* Models */,
+				281392E5BDA6699DE1C1A26F /* Resources */,
+				6BF8BEA5E9F155C9121F3BAC /* Supercut */,
+				CAAF94FE73576B841BB7C7C9 /* Views */,
+			);
+			name = Keeply;
+			path = Sources/Keeply;
+			sourceTree = "<group>";
+		};
+		67F2CC435D40886F7F31D1AC /* Home */ = {
+			isa = PBXGroup;
+			children = (
+				53D1B65A414881C0CCCD4C95 /* AlbumCard.swift */,
+				E018E45286038F1CC490655C /* AutoCleanView.swift */,
+				FD019DF868DACE689A463D62 /* HomeView.swift */,
+				A223F79FE3F08BD2A8B26A60 /* PhotoAccessGate.swift */,
+				248CDEE4E962DEA8F13E1EC9 /* ReviewGridView.swift */,
+				63F59AE2343AFE6F7229D84E /* StatsCard.swift */,
+				DA3514139278051CBE29CD36 /* StorageBreakdownView.swift */,
+			);
+			path = Home;
+			sourceTree = "<group>";
+		};
+		6BF8BEA5E9F155C9121F3BAC /* Supercut */ = {
+			isa = PBXGroup;
+			children = (
+				1EECB2C6B83B803ED4683D99 /* MusicPicker.swift */,
+				E46930B173D702AEEDE01380 /* PhotoAnalyzer.swift */,
+				B3DBBD76C5043F67CA82D3C1 /* SupercutComposer.swift */,
+				304526AC61DE79A7E3AD8183 /* SupercutPreviewView.swift */,
+				7E97A658D4B4539F0E03B056 /* SupercutProgressView.swift */,
+				C60ABC0E847D3535E47CC16F /* SupercutSettingsView.swift */,
+			);
+			path = Supercut;
+			sourceTree = "<group>";
+		};
+		6EAA3F3190996A8A0F485968 /* KeeplyTests */ = {
+			isa = PBXGroup;
+			children = (
+				2A770B71252D3823502310B9 /* CoreTests.swift */,
+				0F699800C34E29AC939B095C /* HomeTests.swift */,
+				F63C4FE4F6EA1BDFFD321740 /* RegressionTests.swift */,
+				C9E8C2BED3EA9A0E141E89B0 /* SwipeTests.swift */,
+			);
+			name = KeeplyTests;
+			path = Tests/KeeplyTests;
+			sourceTree = "<group>";
+		};
+		79D1A98925A7433F230D3FA0 /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				2DDCE2B10D48B416DAD30337 /* OnboardingView.swift */,
+			);
+			path = Onboarding;
+			sourceTree = "<group>";
+		};
+		87CF85A3C13363B5B48ECD89 /* KeeplyUITests */ = {
+			isa = PBXGroup;
+			children = (
+				B3381C92B005A71BEA4F0B04 /* DemoFootageUITests.swift */,
+				683EC378B274396AE76A14E4 /* PhotoPermissionUITests.swift */,
+			);
+			name = KeeplyUITests;
+			path = Tests/KeeplyUITests;
+			sourceTree = "<group>";
+		};
+		AA8C6BBB9F7BA8FA7B9188BE = {
+			isa = PBXGroup;
+			children = (
+				50E9DF0CEE498933CD563CB2 /* Keeply */,
+				6EAA3F3190996A8A0F485968 /* KeeplyTests */,
+				87CF85A3C13363B5B48ECD89 /* KeeplyUITests */,
+				DAC24C84EC5C8BC84C2C04FB /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		CAAF94FE73576B841BB7C7C9 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				ADBBCE243AEBDAF58A3C0701 /* AssetThumbnailView.swift */,
+				C62CDAA51C5CCA7B373FB7CA /* ShareItemLoader.swift */,
+				CF221092D88C6C42F93F31FE /* ShareSheet.swift */,
+				67F2CC435D40886F7F31D1AC /* Home */,
+				79D1A98925A7433F230D3FA0 /* Onboarding */,
+				1A2571628C3A8D73C4ED5B5F /* Settings */,
+				FF407878CF7A43FC044F0915 /* Swipe */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		CBBD1B6EED96FA91B4F75175 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				AEA179F020F3A98B24307FA0 /* AlbumProvider.swift */,
+				6ABC6B491369524D51A665B2 /* CleanupRuleEngine.swift */,
+				2D0094EF9D01E5BC25E7BF73 /* DeleteManager.swift */,
+				6E73D45C83BCFF7220F3FDA4 /* PermissionManager.swift */,
+				B1E28648F167A9E638E653CB /* PhotoLoader.swift */,
+				27B514114D32A3D55E57C85D /* Protocols.swift */,
+				FBF1871BD1E9CA5DE9230FEE /* ReminderManager.swift */,
+				E01031A7FF97C7CB828D0089 /* SessionTracker.swift */,
+				0B0385928ECB9BDA46615674 /* SimilarPhotoFinder.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		DAC24C84EC5C8BC84C2C04FB /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				AE84D71FB3F61202888E8EF0 /* Keeply.app */,
+				BF8EE2634FE8BFCF529CBC06 /* KeeplyTests.xctest */,
+				B548E69D2F0643E7F5E5DC7E /* KeeplyUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		E44188B5FEA0826188B96108 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				E23CBDE0717FED76B6CE955E /* KeeplyApp.swift */,
+				9C7E533872E6D7F8CBB62824 /* ScreenshotMode.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		FF407878CF7A43FC044F0915 /* Swipe */ = {
+			isa = PBXGroup;
+			children = (
+				4637CC38271FD12958A8B4FF /* BulkSelectView.swift */,
+				7266ED579732BB15386E8183 /* CardStack.swift */,
+				D60149EFBC787A88CFF56F11 /* CardStackLayout.swift */,
+				0A89616A1391CE40371B2ECF /* ComparisonView.swift */,
+				3AD4485CFED3FEFE465EA9CB /* DeletionReviewView.swift */,
+				C2FA27F569B6F9A9CBC3F016 /* HistoryPanelView.swift */,
+				7B35153A30305DC7747CDF32 /* PhotoDetailOverlay.swift */,
+				BFABD6948A2C0FF5ECC5E92E /* SessionCompleteView.swift */,
+				7DD46374242EB9E4F1581657 /* SwipeCardView.swift */,
+				DD68D5FC7A8652287A74A352 /* SwipeCoordinator.swift */,
+				8746F4610E1BF96B4ED7285C /* SwipeFormatters.swift */,
+				706D758D8EF41D542FAC322F /* SwipeGestureCalculator.swift */,
+				3FB68A84D485AC5C24D6A66C /* SwipeHistory.swift */,
+				9D68CDD680F9D6AE5ECC8D45 /* SwipeView.swift */,
+			);
+			path = Swipe;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		472852D897408B5568A5B62A /* KeeplyUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0323C0925873C1E516511F32 /* Build configuration list for PBXNativeTarget "KeeplyUITests" */;
+			buildPhases = (
+				61098DA411E14A78E7B4FBBC /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				0F414D1E16C83FC0EA668DBC /* PBXTargetDependency */,
+			);
+			name = KeeplyUITests;
+			packageProductDependencies = (
+			);
+			productName = KeeplyUITests;
+			productReference = B548E69D2F0643E7F5E5DC7E /* KeeplyUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		525DFEF9517D6C674D356ECF /* KeeplyTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 25BD9A899862B5B204AA6C16 /* Build configuration list for PBXNativeTarget "KeeplyTests" */;
+			buildPhases = (
+				75528BC17C4456FD09206CB4 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				9548150E41EDAE1F2A293C21 /* PBXTargetDependency */,
+			);
+			name = KeeplyTests;
+			packageProductDependencies = (
+			);
+			productName = KeeplyTests;
+			productReference = BF8EE2634FE8BFCF529CBC06 /* KeeplyTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		BB33EB951C8CDE4D25149FB0 /* Keeply */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D6D9C08841A36A3D194B6ED1 /* Build configuration list for PBXNativeTarget "Keeply" */;
+			buildPhases = (
+				EBFCB4B42416179279B36ADF /* Sources */,
+				190B0CF097B900B27D7ED63F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Keeply;
+			packageProductDependencies = (
+			);
+			productName = Keeply;
+			productReference = AE84D71FB3F61202888E8EF0 /* Keeply.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		5FEFEA938EBCE92D45607AB5 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					472852D897408B5568A5B62A = {
+						DevelopmentTeam = 4YYKUV3XX3;
+						ProvisioningStyle = Automatic;
+						TestTargetID = BB33EB951C8CDE4D25149FB0;
+					};
+					525DFEF9517D6C674D356ECF = {
+						DevelopmentTeam = 4YYKUV3XX3;
+						ProvisioningStyle = Automatic;
+					};
+					BB33EB951C8CDE4D25149FB0 = {
+						DevelopmentTeam = 4YYKUV3XX3;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 24E985D442898076321F47BB /* Build configuration list for PBXProject "Keeply" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = AA8C6BBB9F7BA8FA7B9188BE;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = DAC24C84EC5C8BC84C2C04FB /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				BB33EB951C8CDE4D25149FB0 /* Keeply */,
+				525DFEF9517D6C674D356ECF /* KeeplyTests */,
+				472852D897408B5568A5B62A /* KeeplyUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		190B0CF097B900B27D7ED63F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA596FF80388E0471F5BD1B4 /* Assets.xcassets in Resources */,
+				49D89622D6C2F9F926BDB31C /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		61098DA411E14A78E7B4FBBC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				919301E5C55A22E5ED9065BA /* DemoFootageUITests.swift in Sources */,
+				BBD531FF1E0D0E4DC6375E58 /* PhotoPermissionUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		75528BC17C4456FD09206CB4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E6CF17A351409854382F092C /* CoreTests.swift in Sources */,
+				0D5C1A7345D0023CDFAEED3A /* HomeTests.swift in Sources */,
+				4905E8E65C3EA29753EC1C7F /* RegressionTests.swift in Sources */,
+				B602C93A613177F8EB7EE8A7 /* SwipeTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EBFCB4B42416179279B36ADF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DC8E9497394300FD73A0CFE2 /* AlbumCard.swift in Sources */,
+				FD763823D5B154D491374067 /* AlbumProvider.swift in Sources */,
+				4AFD8413E13E0395FEA33583 /* AlbumSource.swift in Sources */,
+				C1547C53C9FAE6E70391648A /* AlbumSourceGrouper.swift in Sources */,
+				2CD8F91B65C4465F129CF164 /* AssetThumbnailView.swift in Sources */,
+				CB2DD5BC001A0DC4DAFF7853 /* AutoCleanView.swift in Sources */,
+				1386EE3F9889F916DFB7113A /* BulkSelectView.swift in Sources */,
+				EC1BCF2C0B6C9B68A752407B /* CardStack.swift in Sources */,
+				03127E32B33F3E835EF9B824 /* CardStackLayout.swift in Sources */,
+				C50B1DB89724EFE311E49936 /* CleanupRule.swift in Sources */,
+				D08BAF7ABFB42319BD328184 /* CleanupRuleEngine.swift in Sources */,
+				3C129535F7895CF42415CD89 /* ComparisonView.swift in Sources */,
+				37707A856F333151F4E4E017 /* DeleteManager.swift in Sources */,
+				506DC41A123CEB977DC91A9A /* DeletionReviewView.swift in Sources */,
+				1025943809185BA5F0641F23 /* HistoryPanelView.swift in Sources */,
+				29383F98C29EB056DED4BCAE /* HomeView.swift in Sources */,
+				81133473501C9B4A9672618A /* KeeplyApp.swift in Sources */,
+				221A838873CF34B81DECCC37 /* MusicPicker.swift in Sources */,
+				7F00E85FACE7AE7653559FD1 /* OnboardingPage.swift in Sources */,
+				F4E5C134D3B48BB802E21F28 /* OnboardingView.swift in Sources */,
+				B0F698C87121C0534D0B6BC9 /* PermissionManager.swift in Sources */,
+				FC620DAADECF0B46C6D2C57F /* PhotoAccessGate.swift in Sources */,
+				CF9B261DF593E7835E029F09 /* PhotoAnalyzer.swift in Sources */,
+				203ACD1BBF631E6CABBD75B7 /* PhotoDetailOverlay.swift in Sources */,
+				DB18CEADA44BFA2C65B5891C /* PhotoItem.swift in Sources */,
+				E5B8183A7663C756D4B7784E /* PhotoLoader.swift in Sources */,
+				1BF096F197547A2D71C9A0A2 /* Protocols.swift in Sources */,
+				14EFB698D5670B2F4D5087AC /* ReminderManager.swift in Sources */,
+				7193D9EA71896ADC5AE0CEF4 /* ReviewGridView.swift in Sources */,
+				0FE3D84D6EEFAD2165AC0DC3 /* ScreenshotMode.swift in Sources */,
+				F0A5C782EDD3BEAF7EB4E2EC /* SessionCompleteView.swift in Sources */,
+				4667982D9915F3E858D6097C /* SessionTracker.swift in Sources */,
+				083CD61AAB6E0722F7870F8A /* SettingsTypes.swift in Sources */,
+				C5A2A90511EED260351418CB /* SettingsView.swift in Sources */,
+				83CFD2EC017D681D1B5A064F /* ShareItemLoader.swift in Sources */,
+				9C4049C3BE9982AE81E38A76 /* ShareSheet.swift in Sources */,
+				6428D8C7520B2CB8D96BAA46 /* SimilarPhotoFinder.swift in Sources */,
+				9266197F0127EFFADEF351CB /* StatsCard.swift in Sources */,
+				4C4F6AFBF6C59C23A5E07180 /* StorageBreakdownView.swift in Sources */,
+				A82A10567BE0805EF18D1EAC /* StorageFormatter.swift in Sources */,
+				F5B42663342ADAC8395A784D /* SupercutComposer.swift in Sources */,
+				2CF0BCB1938A5D6E192664F0 /* SupercutPreviewView.swift in Sources */,
+				7C55B467A8C17E35890B8EFD /* SupercutProgressView.swift in Sources */,
+				8261C21B849A33B300692BC1 /* SupercutSettingsView.swift in Sources */,
+				93DFD239BD2D6452C50B473B /* SwipeCardView.swift in Sources */,
+				5E5B01E4F2B6A04636C3E0D1 /* SwipeCoordinator.swift in Sources */,
+				41C0937736372851CA6B859C /* SwipeFormatters.swift in Sources */,
+				0863D5D4D2FBA94B1B9927B7 /* SwipeGestureCalculator.swift in Sources */,
+				B42B3BB3856C33A36829A41A /* SwipeHistory.swift in Sources */,
+				049260887DA82F60B983DAA9 /* SwipeView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		0F414D1E16C83FC0EA668DBC /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BB33EB951C8CDE4D25149FB0 /* Keeply */;
+			targetProxy = 054A1E1C55F55BDC978555AD /* PBXContainerItemProxy */;
+		};
+		9548150E41EDAE1F2A293C21 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BB33EB951C8CDE4D25149FB0 /* Keeply */;
+			targetProxy = 717EECCEB4E323FAF8532DF8 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		04DF8A9A5335DF4EDE18977F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Sources/Keeply/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Keeply;
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Keeply needs access to your photo library so you can swipe through photos to keep or delete them.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ybz.Keeply;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		39BDFFDDA0DB254DC64D1727 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 4YYKUV3XX3;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				INFOPLIST_FILE = Sources/Keeply/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		98E24DED54E8A4632FFF032A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Sources/Keeply/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Keeply;
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Keeply needs access to your photo library so you can swipe through photos to keep or delete them.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ybz.Keeply;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A8E3AB93AF5C70708B6A634C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ybz.KeeplyUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Keeply;
+			};
+			name = Debug;
+		};
+		AD4240C0DB2E4E2B77D3873E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ybz.KeeplyTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Keeply.app/Keeply";
+			};
+			name = Release;
+		};
+		D999154D447645998E20BCB9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 4YYKUV3XX3;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				INFOPLIST_FILE = Sources/Keeply/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		D9A330FC1E6BEFBD37786ED1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ybz.KeeplyTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Keeply.app/Keeply";
+			};
+			name = Debug;
+		};
+		ED15531361EE3330F7194858 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ybz.KeeplyUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Keeply;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0323C0925873C1E516511F32 /* Build configuration list for PBXNativeTarget "KeeplyUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A8E3AB93AF5C70708B6A634C /* Debug */,
+				ED15531361EE3330F7194858 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		24E985D442898076321F47BB /* Build configuration list for PBXProject "Keeply" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				39BDFFDDA0DB254DC64D1727 /* Debug */,
+				D999154D447645998E20BCB9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		25BD9A899862B5B204AA6C16 /* Build configuration list for PBXNativeTarget "KeeplyTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D9A330FC1E6BEFBD37786ED1 /* Debug */,
+				AD4240C0DB2E4E2B77D3873E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D6D9C08841A36A3D194B6ED1 /* Build configuration list for PBXNativeTarget "Keeply" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				98E24DED54E8A4632FFF032A /* Debug */,
+				04DF8A9A5335DF4EDE18977F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 5FEFEA938EBCE92D45607AB5 /* Project object */;
+}
