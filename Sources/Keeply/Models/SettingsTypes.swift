@@ -106,4 +106,6 @@ enum SettingsKeys {
     static let cardStyle = "settings_card_style"
     static let cleanupReminders = "settings_cleanup_reminders"
     static let reminderFrequency = "settings_reminder_frequency"
+    /// Off by default: photos already kept or set aside don't come back.
+    static let showReviewed = "settings_show_reviewed"
 }

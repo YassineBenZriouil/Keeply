@@ -45,7 +45,9 @@ final class SwipeCoordinatorTests: XCTestCase {
             photoLoader: loader,
             deleteManager: deleteManager,
             sessionTracker: tracker,
-            swipeHistory: SwipeHistory()
+            swipeHistory: SwipeHistory(),
+            // Never touch the real kept set on disk from a test.
+            reviewedStore: InMemoryReviewedStore()
         )
         return (coordinator, loader, deleteManager, tracker, defaults)
     }

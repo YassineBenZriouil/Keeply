@@ -11,6 +11,7 @@ struct SettingsView: View {
     @AppStorage(SettingsKeys.swipeSensitivity) private var swipeSensitivity: String = SwipeSensitivity.medium.rawValue
     @AppStorage(SettingsKeys.hapticFeedback) private var hapticFeedback: Bool = true
     @AppStorage(SettingsKeys.autoPlayVideos) private var autoPlayVideos: Bool = false
+    @AppStorage(SettingsKeys.showReviewed) private var showReviewed: Bool = false
     @AppStorage(SettingsKeys.cardStyle) private var cardStyle: String = CardStyle.rounded.rawValue
     @AppStorage(SettingsKeys.cleanupReminders) private var cleanupReminders: Bool = false
     @AppStorage(SettingsKeys.reminderFrequency) private var reminderFrequency: String = ReminderFrequency.weekly.rawValue
@@ -49,8 +50,11 @@ struct SettingsView: View {
                     }
                     Toggle("Haptic feedback", isOn: $hapticFeedback)
                     Toggle("Auto-play videos", isOn: $autoPlayVideos)
+                    Toggle("Show reviewed photos", isOn: $showReviewed)
                 } header: {
                     Text("Behavior")
+                } footer: {
+                    Text("Off: photos you already kept or marked for deletion don't come back when you swipe again. On: every photo shows, as before.")
                 }
                 .ybzRow()
 

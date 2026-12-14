@@ -23,6 +23,8 @@ struct BulkSelectView: View {
     @State private var detailPhoto: PhotoItem?
     @State private var showReview = false
     @State private var thumbnailCache: [String: UIImage] = [:]
+    /// Photos left out because they were already reviewed ("Show reviewed photos" off).
+    @State private var hiddenReviewedCount = 0
 
     private let columns = [
         GridItem(.flexible(), spacing: 2),
@@ -96,8 +98,13 @@ struct BulkSelectView: View {
         }
     }
 
+    @ViewBuilder
     private var emptyState: some View {
-        YBZEmptyState(symbol: "photo.on.rectangle.angled", title: "This album has no photos")
+        if hiddenReviewedCount > 0 {
+            YBZEmptyState.allReviewed(title: "You've been through this album")
+        } else {
+            YBZEmptyState(symbol: "photo.on.rectangle.angled", title: "This album has no photos")
+        }
     }
 
     private var gridContent: some View {
@@ -221,8 +228,11 @@ struct BulkSelectView: View {
 
     private func loadAssets() async {
         let fetcher = LiveAssetFetcher()
-        let fetched = await Task.detached {
-            fetcher.fetchAssets(for: albumSource, sortOrder: .newestFirst)
+        let filter = await MainActor.run { ReviewedFilter.current(deleteManager: deleteManager) }
+        let (fetched, hidden) = await Task.detached { [albumSource] in
+            let all = fetcher.fetchAssets(for: albumSource, sortOrder: .newestFirst)
+            let remaining = filter.apply(all)
+            return (remaining, all.count - remaining.count)
         }.value
 
         // Start caching thumbnails
@@ -235,6 +245,7 @@ struct BulkSelectView: View {
 
         await MainActor.run {
             assets = fetched
+            hiddenReviewedCount = hidden
             isLoading = false
         }
     }

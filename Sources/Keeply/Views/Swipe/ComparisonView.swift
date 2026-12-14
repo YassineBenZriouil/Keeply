@@ -10,6 +10,9 @@ struct ComparisonView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let groups: [SimilarPhotoGroup]
+    /// True when "Show reviewed photos" is off and it hid at least one group.
+    var hidReviewedGroups = false
+    var reviewedStore: any ReviewedStoring = ReviewedStore.shared
 
     @State private var currentGroupIndex = 0
     @State private var selectedForDeletion: Set<String> = []
@@ -146,12 +149,17 @@ struct ComparisonView: View {
 
     // MARK: - Empty
 
+    @ViewBuilder
     private var emptyView: some View {
-        YBZEmptyState(
+        if hidReviewedGroups {
+            YBZEmptyState.allReviewed(title: "You've been through these groups")
+        } else {
+            YBZEmptyState(
             symbol: "square.stack.3d.down.right",
             title: "No similar photos found",
             message: "Groups come from bursts and shots taken seconds apart."
-        )
+            )
+        }
     }
 
     // MARK: - Actions
@@ -173,6 +181,12 @@ struct ComparisonView: View {
             totalDeleted += 1
             totalStorageFreed += score.item.fileSize
         }
+
+        // Deleting part of a group is a decision about the whole group: the
+        // photos left unselected were looked at and kept. ("Skip group" makes no
+        // decision, so it records nothing.)
+        let kept = group.photos.map(\.item.id).filter { !selectedForDeletion.contains($0) }
+        reviewedStore.markKept(kept)
 
         selectedForDeletion.removeAll()
         advanceGroup()
@@ -327,6 +341,7 @@ struct SimilarPhotosLoadingView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var groups: [SimilarPhotoGroup]?
+    @State private var hidReviewedGroups = false
     @State private var progress: Float = 0
     @State private var statusMessage = "Preparing…"
     @State private var isAnalyzing = true
@@ -334,7 +349,7 @@ struct SimilarPhotosLoadingView: View {
     var body: some View {
         Group {
             if let groups, !isAnalyzing {
-                ComparisonView(groups: groups)
+                ComparisonView(groups: groups, hidReviewedGroups: hidReviewedGroups)
                     .environmentObject(deleteManager)
                     .environmentObject(sessionTracker)
                     .onAppear {
@@ -369,7 +384,8 @@ struct SimilarPhotosLoadingView: View {
 
     private func startAnalysis() async {
         let finder = SimilarPhotoFinder()
-        let result = await finder.findSimilarGroups { pct, message in
+        let filter = await MainActor.run { ReviewedFilter.current(deleteManager: deleteManager) }
+        let result = await finder.findSimilarGroups(filter: filter) { pct, message in
             Task { @MainActor in
                 progress = pct
                 statusMessage = message
@@ -377,6 +393,7 @@ struct SimilarPhotosLoadingView: View {
         }
         await MainActor.run {
             groups = result
+            hidReviewedGroups = finder.hiddenGroupCount > 0
             isAnalyzing = false
         }
     }

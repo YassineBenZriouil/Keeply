@@ -12,6 +12,10 @@ final class PhotoLoader: ObservableObject {
     @Published private(set) var currentIndex: Int = 0
     @Published private(set) var totalCount: Int = 0
     @Published private(set) var isLoading: Bool = false
+    /// Photos the last `loadSource` left out because they were already reviewed
+    /// ("Show reviewed photos" off). Lets the deck tell "you've been through
+    /// this album" apart from "this album is empty".
+    @Published private(set) var hiddenReviewedCount: Int = 0
 
     var progress: Float {
         guard totalCount > 0 else { return 0 }
@@ -108,42 +112,58 @@ final class PhotoLoader: ObservableObject {
     }
 
     /// Fetches photos from the given album source and loads them.
-    func loadSource(_ source: AlbumSource, sortOrder: SortOrder = .newestFirst) {
+    ///
+    /// - Parameter filter: photos to leave out (already kept or set aside), applied
+    ///   after the fetch and off the main thread. `.showAll` leaves out nothing.
+    func loadSource(
+        _ source: AlbumSource,
+        sortOrder: SortOrder = .newestFirst,
+        filter: ReviewedFilter = .showAll
+    ) {
         isLoading = true
 
         if source == .smartCleanup {
-            loadSmartCleanup()
+            loadSmartCleanup(filter: filter)
             return
         }
 
         if source == .autoClean {
             // Load pre-filtered assets from the shared store (populated by AutoCleanView).
             let assets = AutoCleanAssetStore.shared.assets
-            let items = assets.map { PhotoItem(asset: $0) }
+            let kept = filter.apply(assets)
+            let items = kept.map { PhotoItem(asset: $0) }
             loadItems(items)
+            hiddenReviewedCount = assets.count - kept.count
             isLoading = false
             return
         }
 
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self = self else { return }
-            let assets = self.assetFetcher.fetchAssets(for: source, sortOrder: sortOrder)
+            let fetched = self.assetFetcher.fetchAssets(for: source, sortOrder: sortOrder)
+            let assets = filter.apply(fetched)
             var items = assets.map { PhotoItem(asset: $0) }
             if source == .random {
                 items.shuffle()
             }
             DispatchQueue.main.async {
                 self.loadItems(items)
+                self.hiddenReviewedCount = fetched.count - assets.count
                 self.isLoading = false
             }
         }
     }
 
     /// Fetches all photos, analyzes them with Vision, and loads only low-quality ones.
-    private func loadSmartCleanup() {
+    ///
+    /// Reviewed photos are dropped before the analysis rather than after, so they
+    /// don't cost Vision time or take a slot in the 5000-photo cap.
+    /// `hiddenReviewedCount` stays 0 here: a hidden photo was not necessarily a
+    /// low-quality one, so "nothing found" is still the honest empty state.
+    private func loadSmartCleanup(filter: ReviewedFilter) {
         Task {
             let assets = await Task.detached { [assetFetcher] in
-                assetFetcher.fetchAssets(for: .allPhotos, sortOrder: .newestFirst)
+                filter.apply(assetFetcher.fetchAssets(for: .allPhotos, sortOrder: .newestFirst))
             }.value
 
             // Cap at 5000 most recent to keep analysis time reasonable
@@ -161,6 +181,7 @@ final class PhotoLoader: ObservableObject {
 
             await MainActor.run {
                 self.loadItems(lowQuality)
+                self.hiddenReviewedCount = 0
                 self.isLoading = false
             }
         }

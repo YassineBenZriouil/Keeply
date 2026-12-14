@@ -14,6 +14,8 @@ struct SwipeCoordinator {
     let deleteManager: DeleteManager
     let sessionTracker: SessionTracker
     let swipeHistory: SwipeHistory
+    /// Where keeps are remembered, so "Show reviewed photos" off can hide them.
+    var reviewedStore: any ReviewedStoring = ReviewedStore.shared
 
     /// Applies a keep/delete decision to the current photo and advances the deck.
     func record(_ action: SwipeAction, photo: PhotoItem) {
@@ -22,6 +24,8 @@ struct SwipeCoordinator {
 
         if action == .deleted {
             deleteManager.queueForDeletion(photo)
+        } else {
+            reviewedStore.markKept(photo.id)
         }
 
         photoLoader.advance()
@@ -39,6 +43,8 @@ struct SwipeCoordinator {
             // user may have rescued something from the review grid since, in
             // which case the tail is a different photo entirely.
             deleteManager.removeFromTrash(photoId: entry.photoId)
+        } else {
+            reviewedStore.unmarkKept(entry.photoId)
         }
 
         sessionTracker.undoReview(kept: entry.action == .kept, fileSize: entry.photo.fileSize)
@@ -51,8 +57,10 @@ struct SwipeCoordinator {
 
         if wasDeleted {
             deleteManager.removeFromTrash(photoId: entry.photoId)
+            reviewedStore.markKept(entry.photoId)
         } else {
             deleteManager.queueForDeletion(entry.photo)
+            reviewedStore.unmarkKept(entry.photoId)
         }
 
         // The counters have to move with the queue. Flipping a decision here used

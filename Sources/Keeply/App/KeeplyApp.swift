@@ -8,6 +8,13 @@ struct KeeplyApp: App {
     @StateObject private var deleteManager = DeleteManager()
     @AppStorage("hasSeenOnboarding") private var hasSeenOnboarding = false
     @AppStorage(AppearancePreference.storageKey) private var appearance = AppearancePreference.system.rawValue
+    @Environment(\.scenePhase) private var scenePhase
+
+    init() {
+        // Read the kept set off the main thread now, so the first deck doesn't
+        // wait on the file. `static let` initialisation is thread-safe.
+        DispatchQueue.global(qos: .utility).async { _ = ReviewedStore.shared }
+    }
 
     private static func makePermissionManager() -> PermissionManager {
         #if DEBUG
@@ -27,6 +34,10 @@ struct KeeplyApp: App {
                 .tint(YBZ.Palette.textPrimary)
                 .toggleStyle(SwitchToggleStyle(tint: YBZ.Palette.toggleOn))
                 .preferredColorScheme(AppearancePreference(rawValue: appearance)?.colorScheme)
+        }
+        .onChange(of: scenePhase) { phase in
+            // Don't leave the last keeps waiting on the save debounce.
+            if phase == .background { ReviewedStore.shared.saveSoon() }
         }
     }
 

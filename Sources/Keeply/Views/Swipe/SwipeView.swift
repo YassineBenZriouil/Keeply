@@ -87,7 +87,12 @@ struct SwipeView: View {
         }
         .onAppear {
             if photoLoader.totalCount == 0 {
-                photoLoader.loadSource(albumSource)
+                // With "Show reviewed photos" off, leave out what the user
+                // already kept or set aside for deletion.
+                photoLoader.loadSource(
+                    albumSource,
+                    filter: ReviewedFilter.current(deleteManager: deleteManager)
+                )
             }
             sessionTracker.startSession()
 
@@ -195,6 +200,8 @@ struct SwipeView: View {
                         .foregroundStyle(YBZ.Palette.textMuted)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if photoLoader.totalCount == 0 && photoLoader.hiddenReviewedCount > 0 {
+                YBZEmptyState.allReviewed(title: "You've been through this album")
             } else if photoLoader.totalCount == 0 {
                 YBZEmptyState(
                     symbol: "photo.on.rectangle.angled",

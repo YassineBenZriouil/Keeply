@@ -9,12 +9,15 @@ final class CleanupRuleEngine {
     struct MatchResult {
         let assets: [PHAsset]
         let estimatedBytes: Int64
+        /// Matches left out because they were already reviewed.
+        var hiddenCount: Int = 0
     }
 
     /// Runs all enabled rules and returns the deduplicated union of matching assets.
     /// Progress callback receives values from 0.0 to 1.0.
     func findMatches(
         for rules: [CleanupRule],
+        filter: ReviewedFilter = .showAll,
         progress: @escaping (Double) -> Void
     ) async -> MatchResult {
         let enabledRules = rules.filter(\.isEnabled)
@@ -38,8 +41,15 @@ final class CleanupRuleEngine {
             }
         }
 
-        let estimatedBytes = estimateStorage(for: allAssets)
-        return MatchResult(assets: allAssets, estimatedBytes: estimatedBytes)
+        // Leave out what was already kept or set aside before estimating, so the
+        // count and the size describe what the review will actually show.
+        let remaining = filter.apply(allAssets)
+        let estimatedBytes = estimateStorage(for: remaining)
+        return MatchResult(
+            assets: remaining,
+            estimatedBytes: estimatedBytes,
+            hiddenCount: allAssets.count - remaining.count
+        )
     }
 
     // MARK: - Per-Rule Fetching

@@ -11,6 +11,7 @@ struct AutoCleanView: View {
     @State private var scanProgress: Double = 0
     @State private var matchedAssets: [PHAsset] = []
     @State private var estimatedBytes: Int64 = 0
+    @State private var hiddenCount = 0
     @State private var hasScanned = false
     @State private var navigateToSwipe = false
 
@@ -136,10 +137,12 @@ struct AutoCleanView: View {
         VStack(alignment: .leading, spacing: YBZ.Space.s4) {
             if matchedAssets.isEmpty {
                 VStack(alignment: .leading, spacing: YBZ.Space.s1) {
-                    Text("Nothing matches these rules")
+                    Text(hiddenCount > 0 ? "You've been through every match" : "Nothing matches these rules")
                         .font(YBZ.Font.title)
                         .foregroundStyle(YBZ.Palette.textPrimary)
-                    Text("Try turning on another rule.")
+                    Text(hiddenCount > 0
+                         ? "Turn on Show reviewed photos in Settings to see them again."
+                         : "Try turning on another rule.")
                         .font(YBZ.Font.caption)
                         .foregroundStyle(YBZ.Palette.textMuted)
                 }
@@ -176,12 +179,14 @@ struct AutoCleanView: View {
         scanProgress = 0
         hasScanned = false
 
-        let result = await engine.findMatches(for: rules) { progress in
+        let filter = ReviewedFilter.current(deleteManager: deleteManager)
+        let result = await engine.findMatches(for: rules, filter: filter) { progress in
             scanProgress = progress
         }
 
         matchedAssets = result.assets
         estimatedBytes = result.estimatedBytes
+        hiddenCount = result.hiddenCount
         isScanning = false
         hasScanned = true
     }

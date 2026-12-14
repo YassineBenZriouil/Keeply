@@ -57,3 +57,30 @@ protocol UserDefaultsStoring {
 }
 
 extension UserDefaults: UserDefaultsStoring {}
+
+/// The set of photos the user kept, so "Show reviewed photos" off can hide them.
+/// `ReviewedStore` persists it; `InMemoryReviewedStore` is the test double.
+protocol ReviewedStoring: AnyObject {
+    /// `PHAsset.localIdentifier`s of every photo the user kept.
+    var keptIDs: Set<String> { get }
+    func markKept(_ ids: [String])
+    func unmarkKept(_ ids: [String])
+}
+
+extension ReviewedStoring {
+    func markKept(_ id: String) { markKept([id]) }
+    func unmarkKept(_ id: String) { unmarkKept([id]) }
+    func isKept(_ id: String) -> Bool { keptIDs.contains(id) }
+}
+
+/// Keeps the kept set in memory only. For tests and previews.
+final class InMemoryReviewedStore: ReviewedStoring {
+    private(set) var keptIDs: Set<String>
+
+    init(keptIDs: Set<String> = []) {
+        self.keptIDs = keptIDs
+    }
+
+    func markKept(_ ids: [String]) { keptIDs.formUnion(ids) }
+    func unmarkKept(_ ids: [String]) { keptIDs.subtract(ids) }
+}

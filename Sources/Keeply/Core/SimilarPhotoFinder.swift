@@ -24,12 +24,23 @@ final class SimilarPhotoFinder {
 
     // MARK: - Public API
 
+    /// Groups that disappeared in the last `findSimilarGroups` call because the
+    /// filter left them with fewer than two photos.
+    private(set) var hiddenGroupCount = 0
+
     /// Finds groups of similar photos from the entire library.
     /// Returns groups of 2+ photos sorted by quality (best first in each group).
     /// Progress callback reports 0-1 across two phases: grouping (~10%) and scoring (~90%).
+    ///
+    /// - Parameter filter: photos to leave out (already kept or set aside). Groups
+    ///   are still formed from the whole library, so leaving a photo out never
+    ///   splits or merges bursts; it only shrinks them, and a group left with
+    ///   fewer than two photos disappears before any analysis is spent on it.
     func findSimilarGroups(
+        filter: ReviewedFilter = .showAll,
         progress: @escaping (Float, String) -> Void
     ) async -> [SimilarPhotoGroup] {
+        hiddenGroupCount = 0
         progress(0, "Scanning photo library...")
 
         // Fetch all photos sorted by creation date
@@ -40,7 +51,9 @@ final class SimilarPhotoFinder {
         progress(0.05, "Grouping \(assets.count) photos by time...")
 
         // Group consecutive photos within the time window
-        let rawGroups = groupByTime(assets)
+        let timeGroups = groupByTime(assets)
+        let rawGroups = Self.removingReviewed(from: timeGroups, filter: filter, id: \.localIdentifier)
+        hiddenGroupCount = timeGroups.count - rawGroups.count
 
         guard !rawGroups.isEmpty else { return [] }
 
@@ -64,6 +77,19 @@ final class SimilarPhotoFinder {
 
         progress(1.0, "Done! Found \(result.count) groups.")
         return result
+    }
+
+    /// Drops filtered-out photos from each group, then any group left with
+    /// fewer than two photos.
+    static func removingReviewed<T>(
+        from groups: [[T]],
+        filter: ReviewedFilter,
+        id: (T) -> String
+    ) -> [[T]] {
+        guard filter.isActive else { return groups }
+        return groups
+            .map { filter.apply($0, id: id) }
+            .filter { $0.count >= 2 }
     }
 
     // MARK: - Private
