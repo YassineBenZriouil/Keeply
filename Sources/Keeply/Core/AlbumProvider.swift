@@ -123,8 +123,10 @@ final class LiveAssetFetcher: AssetFetching {
         case .autoClean:
             // Auto Clean loads assets via CleanupRuleEngine, not through this
             // fetcher, so this must come back empty rather than "everything".
+            // PhotoKit rejects NSPredicate(value: false) (it crashes), so use a
+            // supported key that no asset can match.
             let noAssets = PHFetchOptions()
-            noAssets.predicate = NSPredicate(value: false)
+            noAssets.predicate = NSPredicate(format: "creationDate < %@", Date.distantPast as NSDate)
             fetchResult = PHAsset.fetchAssets(with: noAssets)
         }
 
