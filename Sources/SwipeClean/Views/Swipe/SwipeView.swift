@@ -5,8 +5,6 @@ struct SwipeView: View {
     @StateObject private var photoLoader = PhotoLoader()
     @EnvironmentObject var deleteManager: DeleteManager
     @EnvironmentObject var sessionTracker: SessionTracker
-    @EnvironmentObject var streakManager: StreakManager
-    @EnvironmentObject var milestoneTracker: MilestoneTracker
 
     @Environment(\.dismiss) private var dismiss
 
@@ -77,8 +75,6 @@ struct SwipeView: View {
             SessionCompleteView()
                 .environmentObject(deleteManager)
                 .environmentObject(sessionTracker)
-                .environmentObject(streakManager)
-                .environmentObject(milestoneTracker)
         }
         .fullScreenCover(isPresented: $showDoneConfirmation) {
             DeletionReviewView()

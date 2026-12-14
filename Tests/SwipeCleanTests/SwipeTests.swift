@@ -276,21 +276,6 @@ final class SwipeFormattingTests: XCTestCase {
         let result = SwipeFormatters.duration(seconds: 3661)
         XCTAssertEqual(result, "1:01:01")
     }
-
-    func testStorageFreedOverOneGBTriggersConfetti() {
-        let oneGB: Int64 = 1_073_741_824
-        XCTAssertTrue(SessionCompleteLogic.shouldShowConfetti(storageFreed: oneGB + 1))
-    }
-
-    func testStorageFreedUnderOneGBNoConfetti() {
-        let oneGB: Int64 = 1_073_741_824
-        XCTAssertFalse(SessionCompleteLogic.shouldShowConfetti(storageFreed: oneGB - 1))
-    }
-
-    func testStorageFreedExactlyOneGBNoConfetti() {
-        let oneGB: Int64 = 1_073_741_824
-        XCTAssertFalse(SessionCompleteLogic.shouldShowConfetti(storageFreed: oneGB), ">1GB means strictly greater")
-    }
 }
 
 // MARK: - Undo Logic Tests

@@ -447,15 +447,6 @@ final class SessionTrackerTests: XCTestCase {
         XCTAssertEqual(lifetime.totalSessions, 2)
     }
 
-    func test_session_time_tracking() {
-        let mockDefaults = MockUserDefaults()
-        let tracker = SessionTracker(userDefaults: mockDefaults)
-
-        tracker.startSession()
-        // Time elapsed will be very small in tests, just verify it's non-negative
-        XCTAssertGreaterThanOrEqual(tracker.sessionStats.timeSpent, 0)
-    }
-
     func test_reset_session() {
         let mockDefaults = MockUserDefaults()
         let tracker = SessionTracker(userDefaults: mockDefaults)

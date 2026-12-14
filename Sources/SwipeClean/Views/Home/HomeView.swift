@@ -10,11 +10,8 @@ struct HomeView: View {
     @EnvironmentObject private var albumProvider: AlbumProvider
     @EnvironmentObject private var sessionTracker: SessionTracker
     @EnvironmentObject private var deleteManager: DeleteManager
-    @EnvironmentObject private var streakManager: StreakManager
-    @EnvironmentObject private var milestoneTracker: MilestoneTracker
 
     @State private var showSettings = false
-    @State private var showAchievements = false
     @State private var navigationPath = NavigationPath()
     @State private var cardsVisible = false
     @State private var animateGradient = false
@@ -82,8 +79,7 @@ struct HomeView: View {
                     // Hero stats card
                     StatsCard(
                         photosDeleted: sessionTracker.lifetimeStats.totalDeleted,
-                        storageFreed: sessionTracker.lifetimeStats.totalStorageFreed,
-                        currentStreak: streakManager.currentStreak
+                        storageFreed: sessionTracker.lifetimeStats.totalStorageFreed
                     )
 
                     // Storage breakdown card
@@ -113,36 +109,6 @@ struct HomeView: View {
                         }
                         .padding(14)
                         .background(Color(.secondarySystemGroupedBackground))
-                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    }
-                    .buttonStyle(PressDownButtonStyle())
-
-                    // Achievements card
-                    Button {
-                        showAchievements = true
-                    } label: {
-                        HStack {
-                            Image(systemName: "trophy.fill")
-                                .foregroundStyle(.yellow)
-                            if let latest = milestoneTracker.lastEarned {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("Achievements")
-                                        .font(.subheadline.weight(.medium))
-                                    Text("Latest: \(latest.title)")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                            } else {
-                                Text("Achievements")
-                                    .font(.subheadline.weight(.medium))
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.tertiary)
-                        }
-                        .padding(14)
-                        .background(Color.yellow.opacity(0.08))
                         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
                     .buttonStyle(PressDownButtonStyle())
@@ -204,14 +170,6 @@ struct HomeView: View {
                 SettingsView()
                     .environmentObject(sessionTracker)
                     .environmentObject(deleteManager)
-                    .environmentObject(streakManager)
-                    .environmentObject(milestoneTracker)
-            }
-            .sheet(isPresented: $showAchievements) {
-                AchievementsView()
-                    .environmentObject(milestoneTracker)
-                    .environmentObject(sessionTracker)
-                    .environmentObject(streakManager)
             }
             .navigationDestination(for: AlbumSourceInfo.self) { info in
                 if info.source == .similarPhotos {
@@ -226,8 +184,6 @@ struct HomeView: View {
                     SwipeView(albumName: info.source.displayName, albumSource: info.source)
                         .environmentObject(deleteManager)
                         .environmentObject(sessionTracker)
-                        .environmentObject(streakManager)
-                        .environmentObject(milestoneTracker)
                 }
             }
             .navigationDestination(for: StorageNavItem.self) { _ in
@@ -282,8 +238,6 @@ struct HomeView: View {
             break
         case .settings:
             showSettings = true
-        case .achievements:
-            showAchievements = true
         case .storage, .swipe, .similar, .supercut:
             // These need the album list, which arrives asynchronously.
             Task { @MainActor in

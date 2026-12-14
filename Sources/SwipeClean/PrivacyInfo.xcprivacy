@@ -28,7 +28,7 @@
 	<key>NSPrivacyAccessedAPITypes</key>
 	<array>
 		<dict>
-			<!-- Settings, lifetime stats, streaks and the onboarding flag. -->
+			<!-- Settings, lifetime stats and the onboarding flag. -->
 			<key>NSPrivacyAccessedAPIType</key>
 			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
 			<key>NSPrivacyAccessedAPITypeReasons</key>

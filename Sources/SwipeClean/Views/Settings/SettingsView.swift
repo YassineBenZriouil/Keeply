@@ -4,8 +4,6 @@ import UIKit
 struct SettingsView: View {
     @EnvironmentObject private var sessionTracker: SessionTracker
     @EnvironmentObject private var deleteManager: DeleteManager
-    @EnvironmentObject private var streakManager: StreakManager
-    @EnvironmentObject private var milestoneTracker: MilestoneTracker
 
     @Environment(\.dismiss) private var dismiss
 
@@ -120,18 +118,6 @@ struct SettingsView: View {
                         Text(formatNumber(sessionTracker.lifetimeStats.totalSessions))
                             .monospacedDigit()
                     }
-                    LabeledContent("Longest Streak") {
-                        Text("\(formatNumber(sessionTracker.lifetimeStats.longestStreak)) in a row")
-                            .monospacedDigit()
-                    }
-                    LabeledContent("Current Streak") {
-                        Text("\(formatNumber(streakManager.currentStreak)) days")
-                            .monospacedDigit()
-                    }
-                    LabeledContent("Best Streak") {
-                        Text("\(formatNumber(streakManager.bestStreak)) days")
-                            .monospacedDigit()
-                    }
                 } header: {
                     Label("Session History", systemImage: "chart.bar.fill")
                 }
@@ -212,16 +198,13 @@ struct SettingsView: View {
             "sc_lifetime_reviewed",
             "sc_lifetime_deleted",
             "sc_lifetime_storage_freed",
-            "sc_lifetime_sessions",
-            "sc_lifetime_longest_streak"
+            "sc_lifetime_sessions"
         ]
         for key in keys {
             UserDefaults.standard.removeObject(forKey: key)
         }
         // Trigger objectWillChange so the UI updates
         sessionTracker.objectWillChange.send()
-        streakManager.resetStreak()
-        milestoneTracker.resetAll()
     }
 }
 

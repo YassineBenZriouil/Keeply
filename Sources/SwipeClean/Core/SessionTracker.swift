@@ -1,25 +1,23 @@
 import Foundation
 import Combine
 
-/// Statistics for a single swipe session.
+/// Counts for a single swipe session, shown on the session summary screen.
 struct SessionStats {
     var photosReviewed: Int = 0
     var photosKept: Int = 0
     var photosDeleted: Int = 0
     var storageFreed: Int64 = 0
-    var timeSpent: TimeInterval = 0
 }
 
-/// Lifetime aggregate statistics persisted to UserDefaults.
+/// Lifetime totals persisted to UserDefaults, shown on Home and in Settings.
 struct LifetimeStats {
     var totalPhotosReviewed: Int = 0
     var totalDeleted: Int = 0
     var totalStorageFreed: Int64 = 0
     var totalSessions: Int = 0
-    var longestStreak: Int = 0
 }
 
-/// Tracks current session and persisted lifetime statistics.
+/// Tracks the current session and the persisted lifetime totals.
 final class SessionTracker: ObservableObject {
 
     // MARK: - Keys
@@ -29,7 +27,6 @@ final class SessionTracker: ObservableObject {
         static let totalDeleted = "sc_lifetime_deleted"
         static let totalStorageFreed = "sc_lifetime_storage_freed"
         static let totalSessions = "sc_lifetime_sessions"
-        static let longestStreak = "sc_lifetime_longest_streak"
     }
 
     // MARK: - Public State
@@ -41,16 +38,13 @@ final class SessionTracker: ObservableObject {
             totalPhotosReviewed: userDefaults.integer(forKey: Keys.totalReviewed),
             totalDeleted: userDefaults.integer(forKey: Keys.totalDeleted),
             totalStorageFreed: Int64(userDefaults.integer(forKey: Keys.totalStorageFreed)),
-            totalSessions: userDefaults.integer(forKey: Keys.totalSessions),
-            longestStreak: userDefaults.integer(forKey: Keys.longestStreak)
+            totalSessions: userDefaults.integer(forKey: Keys.totalSessions)
         )
     }
 
     // MARK: - Private
 
     private let userDefaults: UserDefaultsStoring
-    private var sessionStartTime: Date?
-    private var currentStreak: Int = 0
 
     // MARK: - Init
 
@@ -62,14 +56,10 @@ final class SessionTracker: ObservableObject {
 
     func startSession() {
         sessionStats = SessionStats()
-        sessionStartTime = Date()
-        currentStreak = 0
     }
 
     func resetSession() {
         sessionStats = SessionStats()
-        sessionStartTime = nil
-        currentStreak = 0
     }
 
     /// Records a single photo review.
@@ -81,25 +71,18 @@ final class SessionTracker: ObservableObject {
 
         if kept {
             sessionStats.photosKept += 1
-            currentStreak = 0
         } else {
             sessionStats.photosDeleted += 1
             sessionStats.storageFreed += fileSize
-            currentStreak += 1
-        }
-
-        // Update time spent
-        if let start = sessionStartTime {
-            sessionStats.timeSpent = Date().timeIntervalSince(start)
         }
     }
 
     /// Rolls back a recorded review.
     ///
     /// Every undo has to reach this method. `endSession()` persists the session
-    /// counters into the lifetime totals that drive the achievements screen, so an
-    /// undo that only rewinds the deck leaves both the "photos cleaned" figure and
-    /// the storage-freed figure permanently overstated.
+    /// counters into the lifetime totals shown on Home and in Settings, so an undo
+    /// that only rewinds the deck leaves both the "photos cleaned" figure and the
+    /// storage-freed figure permanently overstated.
     func undoReview(kept: Bool, fileSize: Int64) {
         guard sessionStats.photosReviewed > 0 else { return }
 
@@ -110,20 +93,13 @@ final class SessionTracker: ObservableObject {
             guard sessionStats.photosDeleted > 0 else { return }
             sessionStats.photosDeleted -= 1
             sessionStats.storageFreed = max(0, sessionStats.storageFreed - fileSize)
-            currentStreak = max(0, currentStreak - 1)
         }
 
         sessionStats.photosReviewed -= 1
     }
 
-    /// Ends the session and persists stats to lifetime totals.
+    /// Ends the session and adds its counts to the lifetime totals.
     func endSession() {
-        // Update time
-        if let start = sessionStartTime {
-            sessionStats.timeSpent = Date().timeIntervalSince(start)
-        }
-
-        // Persist to lifetime
         let prevReviewed = userDefaults.integer(forKey: Keys.totalReviewed)
         userDefaults.set(prevReviewed + sessionStats.photosReviewed, forKey: Keys.totalReviewed)
 
@@ -135,10 +111,5 @@ final class SessionTracker: ObservableObject {
 
         let prevSessions = userDefaults.integer(forKey: Keys.totalSessions)
         userDefaults.set(prevSessions + 1, forKey: Keys.totalSessions)
-
-        let prevStreak = userDefaults.integer(forKey: Keys.longestStreak)
-        if currentStreak > prevStreak {
-            userDefaults.set(currentStreak, forKey: Keys.longestStreak)
-        }
     }
 }

@@ -1,12 +1,10 @@
 import SwiftUI
 import Photos
 
-/// Session completion screen with stats, delete action, and confetti.
+/// Session summary: what was kept and deleted, space freed, and the delete action.
 struct SessionCompleteView: View {
     @EnvironmentObject var deleteManager: DeleteManager
     @EnvironmentObject var sessionTracker: SessionTracker
-    @EnvironmentObject var streakManager: StreakManager
-    @EnvironmentObject var milestoneTracker: MilestoneTracker
 
     @Environment(\.dismiss) private var dismiss
 
@@ -15,15 +13,6 @@ struct SessionCompleteView: View {
     @State private var deleteComplete = false
     @State private var deleteError: String?
     @State private var animateStats = false
-    @State private var confettiParticles: [ConfettiParticle] = []
-    @State private var showConfetti = false
-    @State private var confettiStart = Date()
-    @State private var earnedMilestones: [Milestone] = []
-    @State private var showMilestoneCelebration = false
-
-    private var shouldShowConfetti: Bool {
-        SessionCompleteLogic.shouldShowConfetti(storageFreed: sessionTracker.sessionStats.storageFreed)
-    }
 
     var body: some View {
         NavigationView {
@@ -41,11 +30,6 @@ struct SessionCompleteView: View {
                         // Stats row
                         statsRow
 
-                        // Milestone celebration
-                        if showMilestoneCelebration && !earnedMilestones.isEmpty {
-                            milestoneCelebrationBanner
-                        }
-
                         // Storage freed
                         storageFreedDisplay
 
@@ -55,13 +39,6 @@ struct SessionCompleteView: View {
                         actionButtons
                     }
                     .padding(.horizontal, 24)
-                }
-
-                // Confetti overlay
-                if showConfetti {
-                    confettiOverlay
-                        .ignoresSafeArea()
-                        .allowsHitTesting(false)
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
@@ -78,30 +55,9 @@ struct SessionCompleteView: View {
             }
             .onAppear {
                 sessionTracker.endSession()
-                streakManager.recordSession()
-
-                // Check for new milestones
-                let stats = sessionTracker.lifetimeStats
-                earnedMilestones = milestoneTracker.checkAndAward(
-                    photosReviewed: stats.totalPhotosReviewed,
-                    storageFreed: stats.totalStorageFreed,
-                    currentStreak: streakManager.currentStreak
-                )
 
                 withAnimation(.easeOut(duration: 0.6).delay(0.2)) {
                     animateStats = true
-                }
-                if !earnedMilestones.isEmpty {
-                    withAnimation(.easeOut(duration: 0.5).delay(0.8)) {
-                        showMilestoneCelebration = true
-                    }
-                    // Also trigger confetti for milestone celebration
-                    if !shouldShowConfetti {
-                        startConfetti()
-                    }
-                }
-                if shouldShowConfetti {
-                    startConfetti()
                 }
             }
         }
@@ -222,112 +178,6 @@ struct SessionCompleteView: View {
             .disabled(isDeleting || deleteComplete)
         }
     }
-
-    // MARK: - Milestone Celebration
-
-    private var milestoneCelebrationBanner: some View {
-        VStack(spacing: 12) {
-            ForEach(earnedMilestones) { milestone in
-                HStack(spacing: 12) {
-                    Image(systemName: milestone.icon)
-                        .font(.title2)
-                        .foregroundStyle(.yellow)
-
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Milestone Earned!")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                        Text(milestone.title)
-                            .font(.headline)
-                    }
-
-                    Spacer()
-                }
-                .padding(16)
-                .background(
-                    LinearGradient(
-                        colors: [Color.yellow.opacity(0.12), Color.orange.opacity(0.08)],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                )
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .stroke(Color.yellow.opacity(0.2), lineWidth: 1)
-                )
-            }
-        }
-        .transition(.scale.combined(with: .opacity))
-    }
-
-    // MARK: - Confetti
-
-    private func startConfetti() {
-        confettiParticles = (0..<28).map { _ in
-            ConfettiParticle(
-                x: CGFloat.random(in: 0.05...0.95),
-                delay: Double.random(in: 0...0.6),
-                color: [Color.red, .blue, .green, .yellow, .orange, .purple, .pink].randomElement()!,
-                size: CGFloat.random(in: 6...12),
-                drift: CGFloat.random(in: -1...1),
-                spin: Double.random(in: 1.5...3.5)
-            )
-        }
-        confettiStart = Date()
-        showConfetti = true
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + Self.confettiDuration) {
-            showConfetti = false
-        }
-    }
-
-    /// Confetti is driven by `TimelineView(.animation)`, which asks for a new frame
-    /// every display refresh. The previous version drew from `Date()` inside a bare
-    /// `Canvas` and tried to force redraws with a `Timer` that only ever invalidated
-    /// itself — nothing invalidated the view, so the burst rendered as a single
-    /// frozen frame at a random point in its arc.
-    private var confettiOverlay: some View {
-        TimelineView(.animation) { timeline in
-            Canvas { context, size in
-                let elapsed = timeline.date.timeIntervalSince(confettiStart)
-
-                for particle in confettiParticles {
-                    let progress = (elapsed - particle.delay) / Self.confettiFallSeconds
-                    guard progress > 0, progress < 1 else { continue }
-
-                    let x = particle.x * size.width + sin(progress * .pi * particle.spin) * 26 * particle.drift
-                    let y = progress * (size.height + 40) - 20
-                    let rect = CGRect(x: x, y: y, width: particle.size, height: particle.size)
-
-                    context.fill(
-                        Path(ellipseIn: rect),
-                        // Hold full opacity through most of the fall, then fade out
-                        // over the last third so pieces don't vanish mid-screen.
-                        with: .color(particle.color.opacity(min(1, (1 - progress) * 3)))
-                    )
-                }
-            }
-        }
-    }
-
-    private static let confettiFallSeconds: Double = 1.9
-    private static let confettiDuration: Double = 2.8
-}
-
-// MARK: - Confetti Particle
-
-struct ConfettiParticle: Identifiable {
-    let id = UUID()
-    /// Horizontal start position as a fraction of the canvas width.
-    let x: CGFloat
-    let delay: Double
-    let color: Color
-    let size: CGFloat
-    /// Signed multiplier on the horizontal sway, so pieces don't move in lockstep.
-    let drift: CGFloat
-    /// Number of sway half-cycles over the fall.
-    let spin: Double
 }
 
 // MARK: - Deletion Preview Grid

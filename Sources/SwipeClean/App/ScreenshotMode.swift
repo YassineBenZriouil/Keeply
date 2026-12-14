@@ -22,7 +22,6 @@ enum ScreenshotMode {
         case home
         case swipe
         case storage
-        case achievements
         case settings
         case similar
         case supercut

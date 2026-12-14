@@ -43,7 +43,7 @@ final class ReminderManager {
     // MARK: - Private
 
     private func requestPermission(completion: @escaping (Bool) -> Void) {
-        notificationCenter.requestAuthorization(options: [.alert, .badge, .sound]) { granted, _ in
+        notificationCenter.requestAuthorization(options: [.alert, .sound]) { granted, _ in
             DispatchQueue.main.async {
                 completion(granted)
             }
