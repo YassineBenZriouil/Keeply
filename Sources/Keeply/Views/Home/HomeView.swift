@@ -5,6 +5,9 @@ import Photos
 /// other destination is rather than through an inline `NavigationLink` view.
 struct StorageNavItem: Hashable {}
 
+/// Path value for the deletion queue grid.
+struct ReviewNavItem: Hashable {}
+
 struct HomeView: View {
     @EnvironmentObject private var permissionManager: PermissionManager
     @EnvironmentObject private var albumProvider: AlbumProvider
@@ -13,8 +16,6 @@ struct HomeView: View {
 
     @State private var showSettings = false
     @State private var navigationPath = NavigationPath()
-    @State private var cardsVisible = false
-    @State private var animateGradient = false
     @State private var supercutTarget: SupercutNavItem?
     @State private var bulkSelectTarget: BulkSelectNavItem?
 
@@ -38,120 +39,54 @@ struct HomeView: View {
     var body: some View {
         NavigationStack(path: $navigationPath) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    // Animated gradient header
-                    ZStack {
-                        LinearGradient(
-                            colors: [
-                                Color.blue.opacity(0.15),
-                                Color.purple.opacity(0.12),
-                                Color.cyan.opacity(0.10)
-                            ],
-                            startPoint: animateGradient ? .topLeading : .bottomLeading,
-                            endPoint: animateGradient ? .bottomTrailing : .topTrailing
+                VStack(alignment: .leading, spacing: YBZ.Space.s6) {
+                    VStack(spacing: YBZ.Space.s3) {
+                        // Only visible when the user shared a subset of their library.
+                        if permissionManager.isLimited {
+                            LimitedAccessBanner()
+                        }
+
+                        StatsCard(
+                            photosDeleted: sessionTracker.lifetimeStats.totalDeleted,
+                            storageFreed: sessionTracker.lifetimeStats.totalStorageFreed
                         )
-                        .frame(height: 112)
-                        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                        .onAppear {
-                            withAnimation(.easeInOut(duration: 4).repeatForever(autoreverses: true)) {
-                                animateGradient.toggle()
-                            }
-                        }
 
-                        // Deliberately no app name here: the navigation title
-                        // already says "Keeply" a few points above, and
-                        // printing it twice cost a third of the first screen.
-                        VStack(spacing: 6) {
-                            Image(systemName: "hand.draw")
-                                .font(.system(size: 26, weight: .semibold))
-                                .foregroundStyle(.tint)
-                            Text("Swipe left to clean, right to keep")
-                                .font(.subheadline.weight(.medium))
-                                .foregroundStyle(.secondary)
-                        }
-                    }
+                        VStack(spacing: 0) {
+                            if !deleteManager.trashQueue.isEmpty {
+                                NavigationLink(value: ReviewNavItem()) {
+                                    homeRow(
+                                        symbol: "trash",
+                                        title: "Waiting to be deleted",
+                                        caption: "Review before they go",
+                                        value: deleteManager.trashQueue.count.formatted()
+                                    )
+                                }
+                                .buttonStyle(PressDownButtonStyle())
 
-                    // Only visible when the user shared a subset of their library.
-                    if permissionManager.isLimited {
-                        LimitedAccessBanner()
-                    }
-
-                    // Hero stats card
-                    StatsCard(
-                        photosDeleted: sessionTracker.lifetimeStats.totalDeleted,
-                        storageFreed: sessionTracker.lifetimeStats.totalStorageFreed
-                    )
-
-                    // Storage breakdown card
-                    NavigationLink(value: StorageNavItem()) {
-                        HStack {
-                            Image(systemName: "chart.bar.fill")
-                                .font(.title2)
-                                .foregroundStyle(.blue)
-                                .frame(width: 40, height: 40)
-                                .background(Color.blue.opacity(0.12))
-                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Storage Breakdown")
-                                    .font(.body.weight(.medium))
-                                    .foregroundStyle(.primary)
-                                Text("See where your space is going")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
+                                rowDivider
                             }
 
-                            Spacer()
-
-                            Image(systemName: "chevron.right")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.tertiary)
-                        }
-                        .padding(14)
-                        .background(Color(.secondarySystemGroupedBackground))
-                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    }
-                    .buttonStyle(PressDownButtonStyle())
-
-                    // Pending deletions shortcut
-                    if !deleteManager.trashQueue.isEmpty {
-                        NavigationLink {
-                            ReviewGridView()
-                                .environmentObject(deleteManager)
-                        } label: {
-                            HStack {
-                                Image(systemName: "trash")
-                                    .foregroundStyle(.red)
-                                Text("\(deleteManager.trashQueue.count) photos queued for deletion")
-                                    .font(.subheadline.weight(.medium))
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(.tertiary)
+                            NavigationLink(value: StorageNavItem()) {
+                                homeRow(
+                                    symbol: "internaldrive",
+                                    title: "Storage",
+                                    caption: "What takes up space in your library"
+                                )
                             }
-                            .padding(14)
-                            .background(Color.red.opacity(0.08))
-                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .buttonStyle(PressDownButtonStyle())
                         }
-                        .buttonStyle(PressDownButtonStyle())
+                        .ybzCard(padding: 0)
                     }
 
-                    // Section: Choose what to clean
-                    Text("Choose what to clean")
-                        .font(.title3.weight(.semibold))
-                        .padding(.top, 4)
-
-                    albumSection("Smart Albums", grouped.smart, startingAt: 0)
-                    albumSection("By Month", grouped.months, startingAt: grouped.smart.count)
-                    albumSection(
-                        "Your Albums",
-                        grouped.user,
-                        startingAt: grouped.smart.count + grouped.months.count
-                    )
+                    albumSection("Smart albums", grouped.smart)
+                    albumSection("By month", grouped.months)
+                    albumSection("Your albums", grouped.user)
                 }
-                .padding(.horizontal)
-                .padding(.bottom, 32)
+                .padding(.horizontal, YBZ.Space.pageX)
+                .padding(.top, YBZ.Space.s2)
+                .padding(.bottom, YBZ.Space.s8)
             }
+            .ybzPage()
             .refreshable {
                 _ = albumProvider.fetchAvailableSources()
             }
@@ -162,8 +97,10 @@ struct HomeView: View {
                         showSettings = true
                     } label: {
                         Image(systemName: "gearshape")
-                            .font(.body.weight(.medium))
+                            .font(.body)
+                            .foregroundStyle(YBZ.Palette.iconActive)
                     }
+                    .accessibilityLabel("Settings")
                 }
             }
             .sheet(isPresented: $showSettings) {
@@ -188,6 +125,10 @@ struct HomeView: View {
             }
             .navigationDestination(for: StorageNavItem.self) { _ in
                 StorageBreakdownView()
+            }
+            .navigationDestination(for: ReviewNavItem.self) { _ in
+                ReviewGridView()
+                    .environmentObject(deleteManager)
             }
             .navigationDestination(for: BulkSelectNavItem.self) { item in
                 BulkSelectView(albumSource: item.albumSource, albumName: item.albumName)
@@ -215,7 +156,6 @@ struct HomeView: View {
 
             // Fetch sources on a background queue (publishes on main internally)
             albumProvider.fetchAvailableSourcesAsync()
-            withAnimation { cardsVisible = true }
 
             #if DEBUG
             openRequestedScreenshotScreen()
@@ -233,40 +173,48 @@ struct HomeView: View {
     private func openRequestedScreenshotScreen() {
         guard let screen = ScreenshotMode.screen else { return }
 
-        switch screen {
-        case .home:
-            break
-        case .settings:
+        if screen == .settings {
             showSettings = true
-        case .storage, .swipe, .similar, .supercut:
-            // These need the album list, which arrives asynchronously.
-            Task { @MainActor in
-                for _ in 0..<40 where albumProvider.sources.isEmpty {
-                    try? await Task.sleep(nanoseconds: 100_000_000)
-                }
-                pushScreenshotDestination(screen)
+            return
+        }
+
+        // Everything else needs the album list, which arrives asynchronously.
+        Task { @MainActor in
+            for _ in 0..<40 where albumProvider.sources.isEmpty {
+                try? await Task.sleep(nanoseconds: 100_000_000)
             }
+            if ScreenshotMode.needsQueue && deleteManager.trashQueue.isEmpty {
+                let assets = LiveAssetFetcher().fetchAssets(for: .allPhotos, sortOrder: .newestFirst)
+                for asset in assets.prefix(9) {
+                    deleteManager.queueForDeletion(PhotoItem(asset: asset))
+                }
+            }
+            pushScreenshotDestination(screen)
         }
     }
 
     @MainActor
     private func pushScreenshotDestination(_ screen: ScreenshotMode.Screen) {
+        func info(_ source: AlbumSource) -> AlbumSourceInfo? {
+            albumProvider.sources.first(where: { $0.source == source })
+        }
+
         switch screen {
         case .storage:
             navigationPath.append(StorageNavItem())
+        case .review:
+            navigationPath.append(ReviewNavItem())
         case .similar:
-            if let info = albumProvider.sources.first(where: { $0.source == .similarPhotos }) {
-                navigationPath.append(info)
-            }
-        case .swipe:
-            if let info = albumProvider.sources.first(where: { $0.source == .allPhotos }) {
-                navigationPath.append(info)
-            }
-        case .supercut:
-            if let info = albumProvider.sources.first(where: { $0.source == .allPhotos }) {
-                navigationPath.append(
-                    SupercutNavItem(albumSource: info.source, photoCount: info.count)
-                )
+            if let item = info(.similarPhotos) { navigationPath.append(item) }
+        case .autoClean:
+            if let item = info(.autoClean) { navigationPath.append(item) }
+        case .bulk:
+            navigationPath.append(BulkSelectNavItem(albumSource: .allPhotos, albumName: "All Photos"))
+        case .swipe, .history, .detail, .deletionReview, .sessionComplete:
+            if let item = info(.allPhotos) { navigationPath.append(item) }
+        case .supercut, .supercutProgress, .music:
+            if let item = info(.allPhotos) {
+                navigationPath.append(SupercutNavItem(albumSource: item.source, photoCount: item.count))
             }
         default:
             break
@@ -274,35 +222,72 @@ struct HomeView: View {
     }
     #endif
 
-    private func sectionHeader(_ title: String) -> some View {
-        Text(title)
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(.secondary)
-            .textCase(.uppercase)
+    private var rowDivider: some View {
+        Rectangle()
+            .fill(YBZ.Palette.borderSubtle)
+            .frame(height: 1)
+            .padding(.leading, YBZ.Space.card + YBZ.Icon.rowWidth + YBZ.Space.s3)
     }
 
-    /// One album section. The three sections share one builder and differ only in
-    /// their stagger offset.
-    ///
-    /// - Parameter startingAt: how many cards precede this section, so the reveal
-    ///   stagger continues across sections instead of restarting.
+    /// A plain navigation row inside a card: icon column, title and caption,
+    /// optional value, chevron.
+    private func homeRow(symbol: String, title: String, caption: String, value: String? = nil) -> some View {
+        HStack(spacing: YBZ.Space.s3) {
+            Image(systemName: symbol)
+                .font(YBZ.Icon.row)
+                .foregroundStyle(YBZ.Palette.iconInactive)
+                .frame(width: YBZ.Icon.rowWidth)
+
+            VStack(alignment: .leading, spacing: YBZ.Space.half) {
+                Text(title)
+                    .font(YBZ.Font.value)
+                    .foregroundStyle(YBZ.Palette.textPrimary)
+                Text(caption)
+                    .font(YBZ.Font.caption)
+                    .foregroundStyle(YBZ.Palette.textMuted)
+            }
+
+            Spacer(minLength: YBZ.Space.s2)
+
+            if let value {
+                Text(value)
+                    .font(YBZ.Font.value)
+                    .monospacedDigit()
+                    .foregroundStyle(YBZ.Palette.textPrimary)
+            }
+
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(YBZ.Palette.textGhost)
+        }
+        .padding(.horizontal, YBZ.Space.card)
+        .padding(.vertical, YBZ.Space.s3)
+        .frame(minHeight: 64)
+        .contentShape(Rectangle())
+    }
+
+    /// One album section: a sentence-case label over a single card of rows.
     @ViewBuilder
-    private func albumSection(
-        _ title: String,
-        _ sources: [AlbumSourceInfo],
-        startingAt offset: Int
-    ) -> some View {
+    private func albumSection(_ title: String, _ sources: [AlbumSourceInfo]) -> some View {
         if !sources.isEmpty {
-            sectionHeader(title)
-            LazyVStack(spacing: 10) {
-                ForEach(Array(sources.enumerated()), id: \.element.source) { index, info in
-                    albumCard(info, staggerIndex: offset + index)
+            VStack(alignment: .leading, spacing: YBZ.Space.s2) {
+                YBZSectionLabel(title)
+                    .padding(.horizontal, YBZ.Space.s1)
+
+                LazyVStack(spacing: 0) {
+                    ForEach(Array(sources.enumerated()), id: \.element.source) { index, info in
+                        if index > 0 {
+                            rowDivider
+                        }
+                        albumCard(info)
+                    }
                 }
+                .ybzCard(padding: 0)
             }
         }
     }
 
-    private func albumCard(_ info: AlbumSourceInfo, staggerIndex: Int) -> some View {
+    private func albumCard(_ info: AlbumSourceInfo) -> some View {
         AlbumCard(
             source: info.source,
             photoCount: info.count
@@ -316,7 +301,7 @@ struct HomeView: View {
                     albumName: info.source.displayName
                 )
             } label: {
-                Label("Bulk Select", systemImage: "checkmark.circle")
+                Label("Select several", systemImage: "checkmark.circle")
             }
 
             Button {
@@ -325,15 +310,9 @@ struct HomeView: View {
                     photoCount: info.count
                 )
             } label: {
-                Label("Create Supercut", systemImage: "film")
+                Label("Make a supercut", systemImage: "film")
             }
         }
-        .opacity(cardsVisible ? 1 : 0)
-        .offset(y: cardsVisible ? 0 : 20)
-        .animation(
-            .easeOut(duration: 0.4).delay(Double(staggerIndex) * 0.06),
-            value: cardsVisible
-        )
     }
 }
 

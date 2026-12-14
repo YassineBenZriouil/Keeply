@@ -20,62 +20,70 @@ struct AutoCleanView: View {
         rules.filter(\.isEnabled).count
     }
 
+    private var hasResults: Bool {
+        hasScanned && !matchedAssets.isEmpty
+    }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                // Header
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Auto Clean")
-                        .font(.title2.weight(.bold))
-                    Text("Enable rules below to find photos and videos you can clean up.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-                .padding(.top, 8)
+            VStack(alignment: .leading, spacing: YBZ.Space.s6) {
+                Text("Turn on the rules you want, then find the photos and videos that match. You review every match before anything is deleted.")
+                    .font(YBZ.Font.body)
+                    .foregroundStyle(YBZ.Palette.textMuted)
+                    .fixedSize(horizontal: false, vertical: true)
 
-                // Rule Cards
-                VStack(spacing: 12) {
-                    ForEach(Array(rules.enumerated()), id: \.element.id) { index, rule in
-                        ruleCard(rule: rule, index: index)
+                VStack(alignment: .leading, spacing: YBZ.Space.s2) {
+                    YBZSectionLabel("Rules")
+                        .padding(.horizontal, YBZ.Space.s1)
+
+                    VStack(spacing: 0) {
+                        ForEach(Array(rules.enumerated()), id: \.element.id) { index, rule in
+                            if index > 0 {
+                                Rectangle()
+                                    .fill(YBZ.Palette.borderSubtle)
+                                    .frame(height: 1)
+                                    .padding(.leading, YBZ.Space.card + YBZ.Icon.rowWidth + YBZ.Space.s3)
+                            }
+                            ruleRow(rule: rule, index: index)
+                        }
                     }
+                    .ybzCard(padding: 0)
                 }
 
-                // Find Matches button
+                if hasScanned {
+                    resultsSection
+                }
+
                 if enabledCount > 0 {
                     Button {
                         Task { await runScan() }
                     } label: {
-                        HStack {
+                        HStack(spacing: YBZ.Space.s2) {
                             if isScanning {
                                 ProgressView()
-                                    .tint(.white)
-                                    .padding(.trailing, 4)
-                                Text("Scanning... \(Int(scanProgress * 100))%")
+                                Text("Searching… \(Int(scanProgress * 100))%")
+                                    .monospacedDigit()
                             } else {
                                 Image(systemName: "magnifyingglass")
-                                Text("Find Matches")
+                                Text(hasScanned ? "Search again" : "Find matches")
                             }
                         }
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(isScanning ? Color.gray : Color.accentColor)
-                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
+                    .buttonStyle(YBZButtonStyle(kind: hasResults ? .ghost : .primary))
                     .disabled(isScanning)
-                }
-
-                // Results
-                if hasScanned {
-                    resultsSection
+                } else {
+                    Text("Turn on at least one rule to search.")
+                        .font(YBZ.Font.caption)
+                        .foregroundStyle(YBZ.Palette.textMuted)
                 }
             }
-            .padding(.horizontal)
-            .padding(.bottom, 32)
+            .padding(.horizontal, YBZ.Space.pageX)
+            .padding(.top, YBZ.Space.s2)
+            .padding(.bottom, YBZ.Space.s8)
         }
+        .ybzPage()
         .navigationTitle("Auto Clean")
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarTitleDisplayMode(.large)
         .navigationDestination(isPresented: $navigateToSwipe) {
             SwipeView(albumName: "Auto Clean", albumSource: .autoClean)
                 .environmentObject(deleteManager)
@@ -83,106 +91,82 @@ struct AutoCleanView: View {
         }
     }
 
-    // MARK: - Rule Card
+    // MARK: - Rule Row
 
-    private func ruleCard(rule: CleanupRule, index: Int) -> some View {
-        HStack(spacing: 14) {
-            Image(systemName: rule.iconName)
-                .font(.title2)
-                .foregroundStyle(rule.isEnabled ? Color.accentColor : Color.secondary)
-                .frame(width: 40, height: 40)
-                .background(rule.isEnabled ? Color.accentColor.opacity(0.12) : Color.secondary.opacity(0.08))
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(rule.name)
-                    .font(.body.weight(.medium))
-                    .lineLimit(1)
-                Text(rule.description)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-            }
-
-            Spacer()
-
-            Toggle("", isOn: Binding(
-                get: { rules[index].isEnabled },
-                set: { newValue in
-                    rules[index].isEnabled = newValue
-                    CleanupRule.saveEnabledRules(rules)
-                    // Clear previous results when rules change
-                    if hasScanned {
-                        hasScanned = false
-                        matchedAssets = []
-                        estimatedBytes = 0
-                    }
+    private func ruleRow(rule: CleanupRule, index: Int) -> some View {
+        Toggle(isOn: Binding(
+            get: { rules[index].isEnabled },
+            set: { newValue in
+                rules[index].isEnabled = newValue
+                CleanupRule.saveEnabledRules(rules)
+                // Clear previous results when rules change
+                if hasScanned {
+                    hasScanned = false
+                    matchedAssets = []
+                    estimatedBytes = 0
                 }
-            ))
-            .labelsHidden()
+            }
+        )) {
+            HStack(spacing: YBZ.Space.s3) {
+                Image(systemName: rule.iconName)
+                    .font(YBZ.Icon.row)
+                    .foregroundStyle(rule.isEnabled ? YBZ.Palette.iconActive : YBZ.Palette.iconInactive)
+                    .frame(width: YBZ.Icon.rowWidth)
+
+                VStack(alignment: .leading, spacing: YBZ.Space.half) {
+                    Text(rule.name)
+                        .font(YBZ.Font.value)
+                        .foregroundStyle(YBZ.Palette.textPrimary)
+                        .lineLimit(1)
+                    Text(rule.description)
+                        .font(YBZ.Font.caption)
+                        .foregroundStyle(YBZ.Palette.textMuted)
+                        .lineLimit(2)
+                }
+            }
         }
-        .padding(14)
-        .background(Color(.secondarySystemGroupedBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(.horizontal, YBZ.Space.card)
+        .padding(.vertical, YBZ.Space.s3)
+        .frame(minHeight: 64)
     }
 
     // MARK: - Results Section
 
     private var resultsSection: some View {
-        VStack(spacing: 14) {
+        VStack(alignment: .leading, spacing: YBZ.Space.s4) {
             if matchedAssets.isEmpty {
-                HStack {
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
-                        .font(.title2)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("All Clean!")
-                            .font(.body.weight(.semibold))
-                        Text("No photos matched your rules.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer()
+                VStack(alignment: .leading, spacing: YBZ.Space.s1) {
+                    Text("Nothing matches these rules")
+                        .font(YBZ.Font.title)
+                        .foregroundStyle(YBZ.Palette.textPrimary)
+                    Text("Try turning on another rule.")
+                        .font(YBZ.Font.caption)
+                        .foregroundStyle(YBZ.Palette.textMuted)
                 }
-                .padding(14)
-                .background(Color.green.opacity(0.08))
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             } else {
-                HStack {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
-                        .font(.title2)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("\(matchedAssets.count) items found")
-                            .font(.body.weight(.semibold))
-                        Text("Estimated \(formattedStorage)")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer()
+                VStack(alignment: .leading, spacing: YBZ.Space.s1) {
+                    Text(matchedAssets.count.formatted())
+                        .font(YBZ.Font.display)
+                        .monospacedDigit()
+                        .foregroundStyle(YBZ.Palette.textPrimary)
+                    Text(matchedAssets.count == 1 ? "match, about \(formattedStorage)" : "matches, about \(formattedStorage)")
+                        .font(YBZ.Font.caption)
+                        .monospacedDigit()
+                        .foregroundStyle(YBZ.Palette.textMuted)
                 }
-                .padding(14)
-                .background(Color.orange.opacity(0.08))
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
 
                 Button {
                     // Store matched assets for PhotoLoader to pick up
                     AutoCleanAssetStore.shared.assets = matchedAssets
                     navigateToSwipe = true
                 } label: {
-                    HStack {
-                        Image(systemName: "hand.draw")
-                        Text("Start Reviewing")
-                    }
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .background(Color.orange)
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    Text("Review matches")
                 }
+                .buttonStyle(YBZButtonStyle())
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .ybzCard(padding: YBZ.Space.s5)
     }
 
     // MARK: - Actions

@@ -19,94 +19,68 @@ struct SupercutPreviewView: View {
     var body: some View {
         NavigationView {
             VStack(spacing: 0) {
-                // Video player
-                if let player {
-                    VideoPlayer(player: player)
-                        .aspectRatio(9 / 16, contentMode: .fit)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                        .padding(.horizontal, 16)
-                        .padding(.top, 8)
-                } else {
-                    Rectangle()
-                        .fill(Color(.systemGray5))
-                        .aspectRatio(9 / 16, contentMode: .fit)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                        .padding(.horizontal, 16)
-                        .padding(.top, 8)
+                Group {
+                    if let player {
+                        VideoPlayer(player: player)
+                    } else {
+                        Rectangle().fill(YBZ.Palette.surfaceCard)
+                    }
                 }
-
-                Spacer(minLength: 16)
-
-                // Error message
-                if let saveError {
-                    Text(saveError)
-                        .font(.caption)
-                        .foregroundColor(.red)
-                        .padding(.horizontal, 24)
+                .aspectRatio(9 / 16, contentMode: .fit)
+                .clipShape(RoundedRectangle(cornerRadius: YBZ.Radius.card, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: YBZ.Radius.card, style: .continuous)
+                        .strokeBorder(YBZ.Palette.borderSubtle, lineWidth: 1)
                 }
+                .padding(.horizontal, YBZ.Space.pageX)
+                .padding(.top, YBZ.Space.s2)
 
-                // Action buttons
-                VStack(spacing: 12) {
-                    // Save to Photos
+                Spacer(minLength: YBZ.Space.s4)
+
+                VStack(spacing: YBZ.Space.s3) {
+                    if let saveError {
+                        Text(saveError)
+                            .font(YBZ.Font.caption)
+                            .foregroundStyle(YBZ.Palette.errorText)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+
                     Button {
                         saveToPhotos()
                     } label: {
-                        HStack {
+                        HStack(spacing: YBZ.Space.s2) {
                             if isSaving {
                                 ProgressView()
-                                    .tint(.white)
                             } else {
-                                Image(systemName: saveComplete ? "checkmark" : "square.and.arrow.down.fill")
-                                Text(saveComplete ? "Saved" : "Save to Photos")
+                                Image(systemName: saveComplete ? "checkmark" : "square.and.arrow.down")
+                                Text(saveComplete ? "Saved to Photos" : "Save to Photos")
                             }
                         }
-                        .font(.headline)
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 54)
-                        .background(saveComplete ? Color.green : Color.accentColor)
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
                     }
+                    .buttonStyle(YBZButtonStyle())
                     .disabled(isSaving || saveComplete)
 
-                    HStack(spacing: 12) {
-                        // Share
+                    HStack(spacing: YBZ.Space.s3) {
                         Button {
                             showShareSheet = true
                             onShare()
                         } label: {
-                            HStack {
-                                Image(systemName: "square.and.arrow.up")
-                                Text("Share")
-                            }
-                            .font(.headline)
-                            .foregroundColor(.primary)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 54)
-                            .background(Color(.systemGray5))
-                            .clipShape(RoundedRectangle(cornerRadius: 14))
+                            Label("Share", systemImage: "square.and.arrow.up")
                         }
+                        .buttonStyle(YBZButtonStyle(kind: .ghost))
 
-                        // Regenerate
                         Button {
                             onRegenerate()
                         } label: {
-                            HStack {
-                                Image(systemName: "arrow.counterclockwise")
-                                Text("Redo")
-                            }
-                            .font(.headline)
-                            .foregroundColor(.primary)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 54)
-                            .background(Color(.systemGray5))
-                            .clipShape(RoundedRectangle(cornerRadius: 14))
+                            Label("Make again", systemImage: "arrow.counterclockwise")
                         }
+                        .buttonStyle(YBZButtonStyle(kind: .ghost))
                     }
                 }
-                .padding(.horizontal, 24)
-                .padding(.bottom, 24)
+                .padding(.horizontal, YBZ.Space.pageX)
+                .padding(.bottom, YBZ.Space.s6)
             }
+            .ybzPage()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -163,7 +137,7 @@ struct SupercutPreviewView: View {
                     saveComplete = true
                     onSave()
                 } else {
-                    saveError = error?.localizedDescription ?? "Failed to save."
+                    saveError = error?.localizedDescription ?? "The video could not be saved to Photos."
                 }
             }
         }

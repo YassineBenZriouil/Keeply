@@ -1,6 +1,8 @@
 import SwiftUI
 import Photos
 
+/// One album row on Home. Rows sit inside a shared card (see `HomeView`), so the
+/// row itself draws no surface of its own.
 struct AlbumCard: View {
     let source: AlbumSource
     let photoCount: Int
@@ -15,106 +17,84 @@ struct AlbumCard: View {
         photoCount == 0
     }
 
-    /// Whether this card's source type supports supercut creation and should show a film badge.
-    private var showsFilmBadge: Bool {
+    /// Tools (Smart Cleanup, Similar Photos, Auto Clean) are not albums: they
+    /// have no photo of their own to preview. Asking PhotoKit for one also
+    /// throws for Auto Clean, whose fetch uses a predicate PhotoKit rejects.
+    private var showsPreview: Bool {
+        !isEmpty && photoCount != -1
+    }
+
+    /// What the row says under its name. Sources that are only known after an
+    /// analysis (count -1) say what they look for instead of a number.
+    private var caption: String {
         switch source {
-        case .month, .onThisDay, .recents:
-            return !isEmpty
+        case .smartCleanup: return "Blurry and badly framed first"
+        case .similarPhotos: return "Near-identical shots side by side"
+        case .autoClean: return "Old screenshots, large videos and more"
         default:
-            return false
+            if isEmpty { return "Empty" }
+            return photoCount == 1 ? "1 photo" : "\(photoCount.formatted()) photos"
         }
     }
 
     var body: some View {
         Button(action: onTap) {
-            HStack(spacing: 14) {
-                // Icon
+            HStack(spacing: YBZ.Space.s3) {
                 Image(systemName: source.iconName)
-                    .font(.title2)
-                    .foregroundStyle(isEmpty ? .tertiary : .primary)
-                    .frame(width: 40, height: 40)
-                    .background(isEmpty ? Color.secondary.opacity(0.08) : Color.accentColor.opacity(0.12))
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .overlay(alignment: .bottomTrailing) {
-                        if showsFilmBadge {
-                            Image(systemName: "film")
-                                .font(.system(size: 10, weight: .bold))
-                                .foregroundStyle(.white)
-                                .padding(3)
-                                .background(Color.accentColor, in: Circle())
-                                .offset(x: 4, y: 4)
-                        }
-                    }
+                    .font(YBZ.Icon.row)
+                    .foregroundStyle(isEmpty ? YBZ.Palette.textDisabled : YBZ.Palette.iconInactive)
+                    .frame(width: YBZ.Icon.rowWidth)
 
-                // Name and count
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: YBZ.Space.half) {
                     Text(source.displayName)
-                        .font(.body.weight(.medium))
-                        .foregroundStyle(isEmpty ? .tertiary : .primary)
+                        .font(YBZ.Font.value)
+                        .foregroundStyle(isEmpty ? YBZ.Palette.textDisabled : YBZ.Palette.textPrimary)
                         .lineLimit(1)
-
-                    if photoCount == -1 {
-                        Text("AI-powered")
-                            .font(.caption)
-                            .foregroundStyle(.purple)
-                    } else if isEmpty {
-                        Text("Empty")
-                            .font(.caption)
-                            .foregroundStyle(.tertiary)
-                    } else {
-                        Text("\(photoCount) photos")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
+                    Text(caption)
+                        .font(YBZ.Font.caption)
+                        .foregroundStyle(isEmpty ? YBZ.Palette.textDisabled : YBZ.Palette.textMuted)
+                        .monospacedDigit()
+                        .lineLimit(1)
                 }
 
-                Spacer()
+                Spacer(minLength: YBZ.Space.s2)
 
-                // Preview thumbnail
-                if !isEmpty {
-                    AssetThumbnailView(asset: previewAsset, side: 44)
-                        .frame(width: 44, height: 44)
-                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                if showsPreview {
+                    AssetThumbnailView(asset: previewAsset, side: 40)
+                        .frame(width: 40, height: 40)
+                        .clipShape(RoundedRectangle(cornerRadius: YBZ.Radius.chip, style: .continuous))
                 }
 
                 if !isEmpty {
                     Image(systemName: "chevron.right")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.tertiary)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(YBZ.Palette.textGhost)
                 }
             }
-            .padding(14)
-            .background(Color(.secondarySystemGroupedBackground))
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .padding(.horizontal, YBZ.Space.card)
+            .padding(.vertical, YBZ.Space.s3)
+            .frame(minHeight: 64)
+            .contentShape(Rectangle())
         }
         .buttonStyle(PressDownButtonStyle())
         .disabled(isEmpty)
         .task(id: source) {
-            guard !isEmpty, previewAsset == nil else { return }
+            guard showsPreview, previewAsset == nil else { return }
             // Off the main thread: a PhotoKit fetch against a large library is
             // not instant, and this runs once per visible card.
             let source = source
-            previewAsset = await Task.detached { assetFetcher.representativeAsset(for: source) }.value
+            let fetcher = assetFetcher
+            previewAsset = await Task.detached { fetcher.representativeAsset(for: source) }.value
         }
-    }
-
-}
-
-// MARK: - Press-Down Button Style
-
-struct PressDownButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.97 : 1.0)
-            .animation(.easeInOut(duration: 0.15), value: configuration.isPressed)
     }
 }
 
 #Preview {
-    VStack(spacing: 12) {
+    VStack(spacing: 0) {
         AlbumCard(source: .allPhotos, photoCount: 1234) {}
         AlbumCard(source: .screenshots, photoCount: 56) {}
         AlbumCard(source: .videos, photoCount: 0) {}
     }
+    .ybzCard(padding: 0)
     .padding()
 }

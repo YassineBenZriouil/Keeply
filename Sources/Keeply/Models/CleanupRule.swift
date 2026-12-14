@@ -21,7 +21,7 @@ struct CleanupRule: Identifiable, Hashable {
             id: "large_videos",
             name: "Large Videos",
             description: "Videos larger than 100 MB",
-            iconName: "video.badge.exclamationmark",
+            iconName: "video",
             isEnabled: false
         ),
         CleanupRule(

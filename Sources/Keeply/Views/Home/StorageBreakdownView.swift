@@ -10,7 +10,6 @@ final class StorageBreakdownViewModel: ObservableObject {
         let id = UUID()
         let name: String
         let icon: String
-        let color: Color
         let bytes: Int64
         let count: Int
     }
@@ -78,22 +77,22 @@ final class StorageBreakdownViewModel: ObservableObject {
         var results: [Category] = []
 
         if photosCount > 0 {
-            results.append(Category(name: "Photos", icon: "photo", color: .blue, bytes: photosBytes, count: photosCount))
+            results.append(Category(name: "Photos", icon: "photo", bytes: photosBytes, count: photosCount))
         }
         if videosCount > 0 {
-            results.append(Category(name: "Videos", icon: "video", color: .purple, bytes: videosBytes, count: videosCount))
+            results.append(Category(name: "Videos", icon: "video", bytes: videosBytes, count: videosCount))
         }
         if screenshotsCount > 0 {
-            results.append(Category(name: "Screenshots", icon: "camera.viewfinder", color: .green, bytes: screenshotsBytes, count: screenshotsCount))
+            results.append(Category(name: "Screenshots", icon: "camera.viewfinder", bytes: screenshotsBytes, count: screenshotsCount))
         }
         if selfiesCount > 0 {
-            results.append(Category(name: "Selfies", icon: "person.crop.square", color: .orange, bytes: selfiesBytes, count: selfiesCount))
+            results.append(Category(name: "Selfies", icon: "person.crop.square", bytes: selfiesBytes, count: selfiesCount))
         }
         if livePhotosCount > 0 {
-            results.append(Category(name: "Live Photos", icon: "livephoto", color: .cyan, bytes: livePhotosBytes, count: livePhotosCount))
+            results.append(Category(name: "Live Photos", icon: "livephoto", bytes: livePhotosBytes, count: livePhotosCount))
         }
         if otherCount > 0 {
-            results.append(Category(name: "Other", icon: "ellipsis.circle", color: .gray, bytes: otherBytes, count: otherCount))
+            results.append(Category(name: "Other", icon: "ellipsis", bytes: otherBytes, count: otherCount))
         }
 
         return results
@@ -138,18 +137,27 @@ struct StorageBreakdownView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: YBZ.Space.s6) {
                 if viewModel.isLoading {
                     loadingView
+                } else if viewModel.categories.isEmpty {
+                    YBZEmptyState(symbol: "internaldrive", title: "Your library is empty")
+                        .padding(.top, YBZ.Space.s12)
                 } else {
                     totalHeader
-                    ringChart
                     categoryList
+                    Text("Sizes come from the files in your library. When a size is not available, Keeply estimates it.")
+                        .font(YBZ.Font.caption)
+                        .foregroundStyle(YBZ.Palette.textMuted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, YBZ.Space.s1)
                 }
             }
-            .padding(.horizontal)
-            .padding(.bottom, 32)
+            .padding(.horizontal, YBZ.Space.pageX)
+            .padding(.top, YBZ.Space.s2)
+            .padding(.bottom, YBZ.Space.s8)
         }
+        .ybzPage()
         .navigationTitle("Storage")
         .navigationBarTitleDisplayMode(.large)
         .onAppear {
@@ -159,137 +167,108 @@ struct StorageBreakdownView: View {
 
     // MARK: - Subviews
 
+    private var itemCount: Int {
+        viewModel.categories.reduce(0) { $0 + $1.count }
+    }
+
     private var loadingView: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: YBZ.Space.s3) {
             ProgressView()
-                .controlSize(.large)
-            Text("Analyzing your library...")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            Text("Measuring your library…")
+                .font(YBZ.Font.body)
+                .foregroundStyle(YBZ.Palette.textMuted)
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 80)
+        .padding(.top, YBZ.Space.s12 * 2)
     }
 
+    /// The one number that matters, with the item count beside it.
     private var totalHeader: some View {
-        VStack(spacing: 4) {
+        VStack(alignment: .leading, spacing: YBZ.Space.s1) {
             Text(StorageFormatter.humanReadable(bytes: viewModel.totalBytes))
-                .font(.system(size: 42, weight: .bold, design: .rounded))
-            Text("Total Library Size")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .font(YBZ.Font.figureLarge)
+                .monospacedDigit()
+                .foregroundStyle(YBZ.Palette.textPrimary)
+                .minimumScaleFactor(0.5)
+                .lineLimit(1)
+            Text("in \(itemCount.formatted()) photos and videos")
+                .font(YBZ.Font.body)
+                .monospacedDigit()
+                .foregroundStyle(YBZ.Palette.textMuted)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 8)
+        .padding(.horizontal, YBZ.Space.s1)
     }
 
-    private var ringChart: some View {
-        ZStack {
-            // Track behind the segments, so a partially-measured library reads as
-            // a ring with a gap rather than a broken arc.
-            Circle()
-                .stroke(Color(.tertiarySystemFill), style: StrokeStyle(lineWidth: 22, lineCap: .butt))
-
-            ForEach(Array(viewModel.categories.enumerated()), id: \.element.id) { index, category in
-                let startAngle = startAngle(for: index)
-                let endAngle = endAngle(for: index)
-                Circle()
-                    .trim(from: startAngle, to: endAngle)
-                    .stroke(category.color, style: StrokeStyle(lineWidth: 22, lineCap: .butt))
-                    .rotationEffect(.degrees(-90))
-            }
-
-            // The hole was empty, which read as a loading spinner rather than a
-            // chart. The item count is the one number the segments do not carry.
-            VStack(spacing: 2) {
-                Text("\(viewModel.categories.reduce(0) { $0 + $1.count })")
-                    .font(.system(size: 34, weight: .bold, design: .rounded))
-                    .monospacedDigit()
-                Text("items")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .frame(height: 180)
-        .padding(.horizontal, 40)
-        .padding(.vertical, 8)
-    }
-
-    private func startAngle(for index: Int) -> CGFloat {
-        guard viewModel.totalBytes > 0 else { return 0 }
-        var angle: CGFloat = 0
-        for i in 0..<index {
-            angle += CGFloat(viewModel.categories[i].bytes) / CGFloat(viewModel.totalBytes)
-        }
-        return angle
-    }
-
-    private func endAngle(for index: Int) -> CGFloat {
-        guard viewModel.totalBytes > 0 else { return 0 }
-        let start = startAngle(for: index)
-        let segment = CGFloat(viewModel.categories[index].bytes) / CGFloat(viewModel.totalBytes)
-        // Small gap between segments
-        return start + max(segment - 0.005, 0)
-    }
-
+    /// Ranked list with share bars: lengths compare better than the angles of a ring.
     private var categoryList: some View {
-        VStack(spacing: 10) {
-            ForEach(viewModel.categories) { category in
-                categoryRow(category)
+        VStack(spacing: 0) {
+            ForEach(Array(viewModel.categories.enumerated()), id: \.element.id) { index, category in
+                if index > 0 {
+                    Rectangle()
+                        .fill(YBZ.Palette.borderSubtle)
+                        .frame(height: 1)
+                        .padding(.leading, YBZ.Space.card + YBZ.Icon.rowWidth + YBZ.Space.s3)
+                }
+                categoryRow(category, isLargest: index == 0)
             }
         }
+        .ybzCard(padding: 0)
     }
 
-    private func categoryRow(_ category: StorageBreakdownViewModel.Category) -> some View {
-        let percentage = viewModel.totalBytes > 0
-            ? Double(category.bytes) / Double(viewModel.totalBytes) * 100
+    private func categoryRow(_ category: StorageBreakdownViewModel.Category, isLargest: Bool) -> some View {
+        let share = viewModel.totalBytes > 0
+            ? Double(category.bytes) / Double(viewModel.totalBytes)
             : 0
 
-        return HStack(spacing: 12) {
+        return HStack(alignment: .top, spacing: YBZ.Space.s3) {
             Image(systemName: category.icon)
-                .font(.title3)
-                .foregroundStyle(category.color)
-                .frame(width: 36, height: 36)
-                .background(category.color.opacity(0.12))
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .font(YBZ.Icon.row)
+                .foregroundStyle(YBZ.Palette.iconInactive)
+                .frame(width: YBZ.Icon.rowWidth)
 
-            VStack(alignment: .leading, spacing: 4) {
-                HStack {
+            VStack(alignment: .leading, spacing: YBZ.Space.s2) {
+                HStack(alignment: .firstTextBaseline) {
                     Text(category.name)
-                        .font(.body.weight(.medium))
+                        .font(YBZ.Font.value)
+                        .foregroundStyle(YBZ.Palette.textPrimary)
                     Spacer()
                     Text(StorageFormatter.humanReadable(bytes: category.bytes))
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.primary)
+                        .font(YBZ.Font.value)
+                        .monospacedDigit()
+                        .foregroundStyle(YBZ.Palette.textPrimary)
                 }
 
-                HStack(spacing: 8) {
-                    // Horizontal bar
-                    GeometryReader { geo in
-                        ZStack(alignment: .leading) {
-                            RoundedRectangle(cornerRadius: 3, style: .continuous)
-                                .fill(Color.secondary.opacity(0.12))
-                            RoundedRectangle(cornerRadius: 3, style: .continuous)
-                                .fill(category.color)
-                                .frame(width: geo.size.width * CGFloat(percentage / 100))
-                        }
-                    }
-                    .frame(height: 6)
+                shareBar(share, strong: isLargest)
 
-                    Text(String(format: "%.1f%%", percentage))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .frame(width: 46, alignment: .trailing)
+                HStack {
+                    Text(category.count == 1 ? "1 item" : "\(category.count.formatted()) items")
+                    Spacer()
+                    Text(share, format: .percent.precision(.fractionLength(1)))
                 }
-
-                Text("\(category.count) items")
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
+                .font(YBZ.Font.caption)
+                .monospacedDigit()
+                .foregroundStyle(YBZ.Palette.textMuted)
             }
         }
-        .padding(14)
-        .background(Color(.secondarySystemGroupedBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(.horizontal, YBZ.Space.card)
+        .padding(.vertical, YBZ.Space.s4)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// `text-primary` fill on a `surface-chrome` track with a hairline edge.
+    /// Only the largest category gets the strongest ink.
+    private func shareBar(_ share: Double, strong: Bool) -> some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(YBZ.Palette.surfaceChrome)
+                    .overlay(Capsule().strokeBorder(YBZ.Palette.borderSubtle, lineWidth: 1))
+                Capsule()
+                    .fill(strong ? YBZ.Palette.textPrimary : YBZ.Palette.textMuted)
+                    .frame(width: max(geo.size.width * CGFloat(share), 6))
+            }
+        }
+        .frame(height: 6)
     }
 }
 

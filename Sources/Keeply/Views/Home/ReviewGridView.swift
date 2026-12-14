@@ -21,14 +21,15 @@ struct ReviewGridView: View {
                 gridContent
             }
         }
-        .navigationTitle("Queued for Deletion")
+        .ybzPage()
+        .navigationTitle("Set aside")
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(
-            "Rescue this photo?",
+            "Keep this photo?",
             isPresented: $showRescueConfirmation,
             presenting: rescueTarget
         ) { photo in
-            Button("Rescue") {
+            Button("Keep it") {
                 // Must target the photo the user long-pressed. Calling
                 // `undoLastDeletion()` here rescued whatever was queued most
                 // recently instead, so the tapped photo stayed queued and an
@@ -37,7 +38,7 @@ struct ReviewGridView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: { _ in
-            Text("This will remove the photo from the deletion queue.")
+            Text("It comes off the list and stays in your library.")
         }
         .fullScreenCover(item: $selectedPhoto) { photo in
             fullScreenPhotoView(photo)
@@ -45,27 +46,28 @@ struct ReviewGridView: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "trash.slash")
-                .font(.system(size: 48))
-                .foregroundStyle(.tertiary)
-            Text("No photos queued")
-                .font(.headline)
-                .foregroundStyle(.secondary)
-            Text("Swipe left on photos to add them here")
-                .font(.subheadline)
-                .foregroundStyle(.tertiary)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        YBZEmptyState(
+            symbol: "trash",
+            title: "Nothing set aside",
+            message: "Photos you swipe left on wait here until you delete them."
+        )
     }
 
     private var gridContent: some View {
         ScrollView {
-            LazyVGrid(columns: columns, spacing: 2) {
-                ForEach(deleteManager.trashQueue, id: \.id) { photo in
-                    gridCell(for: photo)
+            VStack(alignment: .leading, spacing: YBZ.Space.s4) {
+                Text("Tap a photo to see it. Touch and hold to keep it.")
+                    .font(YBZ.Font.caption)
+                    .foregroundStyle(YBZ.Palette.textMuted)
+                    .padding(.horizontal, YBZ.Space.pageX)
+
+                LazyVGrid(columns: columns, spacing: 2) {
+                    ForEach(deleteManager.trashQueue, id: \.id) { photo in
+                        gridCell(for: photo)
+                    }
                 }
             }
+            .padding(.top, YBZ.Space.s2)
         }
     }
 
@@ -94,15 +96,15 @@ struct ReviewGridView: View {
                     Button("Done") {
                         selectedPhoto = nil
                     }
-                    .foregroundStyle(.white)
+                    .foregroundStyle(YBZ.Palette.onPhoto)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         deleteManager.removeFromTrash(photoId: photo.id)
                         selectedPhoto = nil
                     } label: {
-                        Label("Rescue", systemImage: "arrow.uturn.backward")
-                            .foregroundStyle(.white)
+                        Label("Keep", systemImage: "arrow.uturn.backward")
+                            .foregroundStyle(YBZ.Palette.onPhoto)
                     }
                 }
             }

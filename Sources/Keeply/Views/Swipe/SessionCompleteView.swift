@@ -12,35 +12,25 @@ struct SessionCompleteView: View {
     @State private var isDeleting = false
     @State private var deleteComplete = false
     @State private var deleteError: String?
-    @State private var animateStats = false
 
     var body: some View {
         NavigationView {
-            ZStack {
-                Color(.systemBackground)
-                    .ignoresSafeArea()
-
+            VStack(alignment: .leading, spacing: 0) {
                 ScrollView {
-                    VStack(spacing: 32) {
-                        Spacer(minLength: 40)
-
-                        // Cleaned count
+                    VStack(alignment: .leading, spacing: YBZ.Space.s8) {
                         cleanedHeader
-
-                        // Stats row
                         statsRow
-
-                        // Storage freed
-                        storageFreedDisplay
-
-                        Spacer(minLength: 24)
-
-                        // Action buttons
-                        actionButtons
                     }
-                    .padding(.horizontal, 24)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, YBZ.Space.pageX)
+                    .padding(.top, YBZ.Space.s12)
                 }
+
+                actionButtons
+                    .padding(.horizontal, YBZ.Space.pageX)
+                    .padding(.bottom, YBZ.Space.s6)
             }
+            .ybzPage()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -55,10 +45,6 @@ struct SessionCompleteView: View {
             }
             .onAppear {
                 sessionTracker.endSession()
-
-                withAnimation(.easeOut(duration: 0.6).delay(0.2)) {
-                    animateStats = true
-                }
             }
         }
     }
@@ -66,59 +52,70 @@ struct SessionCompleteView: View {
     // MARK: - Cleaned Header
 
     private var cleanedHeader: some View {
-        VStack(spacing: 8) {
-            Image(systemName: "sparkles")
-                .font(.system(size: 48))
-                .foregroundColor(.accentColor)
+        let deleted = sessionTracker.sessionStats.photosDeleted
 
-            Text("\(sessionTracker.sessionStats.photosDeleted)")
-                .font(.system(size: 64, weight: .bold, design: .rounded))
-                .foregroundColor(.primary)
-                .scaleEffect(animateStats ? 1.0 : 0.5)
-                .opacity(animateStats ? 1.0 : 0.0)
+        return VStack(alignment: .leading, spacing: YBZ.Space.s4) {
+            KeeplyMark(size: 48)
+                .padding(.bottom, YBZ.Space.s4)
 
-            Text("photos cleaned")
-                .font(.title3.weight(.medium))
-                .foregroundColor(.secondary)
+            Text("Session done")
+                .font(YBZ.Font.headline)
+                .foregroundStyle(YBZ.Palette.textPrimary)
+
+            HStack(alignment: .top, spacing: YBZ.Space.s4) {
+                figure(
+                    deleted.formatted(),
+                    label: deleteComplete ? "deleted" : (deleted == 1 ? "photo set aside" : "photos set aside")
+                )
+                Rectangle()
+                    .fill(YBZ.Palette.borderSubtle)
+                    .frame(width: 1)
+                figure(
+                    SwipeFormatters.fileSize(bytes: sessionTracker.sessionStats.storageFreed),
+                    label: deleteComplete ? "freed" : "to free"
+                )
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .ybzCard(padding: YBZ.Space.s5)
         }
+    }
+
+    private func figure(_ value: String, label: String) -> some View {
+        VStack(alignment: .leading, spacing: YBZ.Space.s1) {
+            Text(value)
+                .font(YBZ.Font.display)
+                .monospacedDigit()
+                .foregroundStyle(YBZ.Palette.textPrimary)
+                .minimumScaleFactor(0.5)
+                .lineLimit(1)
+            Text(label)
+                .font(YBZ.Font.caption)
+                .foregroundStyle(YBZ.Palette.textMuted)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: - Stats Row
 
     private var statsRow: some View {
-        HStack(spacing: 4) {
-            Text("Reviewed: \(sessionTracker.sessionStats.photosReviewed)")
-            Text("·")
-            Text("Kept: \(sessionTracker.sessionStats.photosKept)")
-            Text("·")
-            Text("Deleted: \(sessionTracker.sessionStats.photosDeleted)")
-        }
-        .font(.subheadline)
-        .foregroundColor(.secondary)
-        .opacity(animateStats ? 1.0 : 0.0)
-    }
-
-    // MARK: - Storage Freed
-
-    private var storageFreedDisplay: some View {
-        VStack(spacing: 4) {
-            Text(SwipeFormatters.fileSize(bytes: sessionTracker.sessionStats.storageFreed))
-                .font(.system(size: 48, weight: .bold, design: .rounded))
-                .foregroundColor(.primary)
-                .scaleEffect(animateStats ? 1.0 : 0.5)
-                .opacity(animateStats ? 1.0 : 0.0)
-
-            Text("freed")
-                .font(.title3.weight(.medium))
-                .foregroundColor(.secondary)
-        }
+        let stats = sessionTracker.sessionStats
+        return Text("\(stats.photosReviewed) reviewed · \(stats.photosKept) kept · \(stats.photosDeleted) set aside")
+            .font(YBZ.Font.body)
+            .monospacedDigit()
+            .foregroundStyle(YBZ.Palette.textMuted)
     }
 
     // MARK: - Action Buttons
 
     private var actionButtons: some View {
-        VStack(spacing: 12) {
-            // Delete Now
+        VStack(spacing: YBZ.Space.s3) {
+            if let deleteError {
+                Text(deleteError)
+                    .font(YBZ.Font.caption)
+                    .foregroundStyle(YBZ.Palette.errorText)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
             Button {
                 isDeleting = true
                 deleteError = nil
@@ -137,46 +134,29 @@ struct SessionCompleteView: View {
                     }
                 }
             } label: {
-                HStack {
+                HStack(spacing: YBZ.Space.s2) {
                     if isDeleting {
                         ProgressView()
-                            .tint(.white)
                     } else {
-                        Image(systemName: "trash.fill")
-                        Text(deleteComplete ? "Deleted" : "Delete Now")
+                        Image(systemName: "trash")
+                        Text(deleteComplete ? "Deleted" : deleteLabel)
                     }
                 }
-                .font(.headline)
-                .foregroundColor(.white)
-                .frame(maxWidth: .infinity)
-                .frame(height: 54)
-                .background(deleteComplete ? Color.gray : Color(red: 255 / 255, green: 59 / 255, blue: 48 / 255))
-                .clipShape(RoundedRectangle(cornerRadius: 14))
             }
-            .disabled(isDeleting || deleteComplete)
+            .buttonStyle(YBZButtonStyle(kind: .destructive))
+            .disabled(isDeleting || deleteComplete || deleteManager.trashQueue.isEmpty)
 
-            if let deleteError {
-                Text(deleteError)
-                    .font(.footnote)
-                    .foregroundStyle(.red)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-            }
-
-            // Review Before Deleting
-            Button {
+            Button("Review first") {
                 showReviewGrid = true
-            } label: {
-                Text("Review Before Deleting")
-                    .font(.headline)
-                    .foregroundColor(.primary)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 54)
-                    .background(Color(.systemGray5))
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
             }
-            .disabled(isDeleting || deleteComplete)
+            .buttonStyle(YBZButtonStyle(kind: .ghost))
+            .disabled(isDeleting || deleteComplete || deleteManager.trashQueue.isEmpty)
         }
+    }
+
+    private var deleteLabel: String {
+        let count = deleteManager.trashQueue.count
+        return count == 1 ? "Delete 1 photo" : "Delete \(count) photos"
     }
 }
 
@@ -202,7 +182,8 @@ struct DeletionPreviewGrid: View {
                     }
                 }
             }
-            .navigationTitle("Queued for Deletion")
+            .ybzPage()
+            .navigationTitle("Set aside")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {

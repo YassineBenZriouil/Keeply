@@ -29,7 +29,7 @@ struct AssetThumbnailView: View {
         Group {
             if fills {
                 Rectangle()
-                    .fill(Color(.tertiarySystemGroupedBackground))
+                    .fill(YBZ.Palette.stateActive)
                     .overlay { content.scaledToFill() }
                     .clipped()
             } else {
@@ -47,8 +47,9 @@ struct AssetThumbnailView: View {
         } else {
             Image(systemName: "photo")
                 .resizable()
-                .foregroundStyle(.tertiary)
-                .padding(fills ? 24 : 120)
+                .scaledToFit()
+                .foregroundStyle(YBZ.Palette.textGhost)
+                .padding(fills ? side * 0.3 : 120)
         }
     }
 

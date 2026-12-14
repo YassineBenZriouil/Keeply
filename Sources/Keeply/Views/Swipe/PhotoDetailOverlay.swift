@@ -8,6 +8,7 @@ struct PhotoDetailOverlay: View {
     let photo: PhotoItem
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var scale: CGFloat = 1.0
     @State private var lastScale: CGFloat = 1.0
@@ -35,11 +36,14 @@ struct PhotoDetailOverlay: View {
                     Button {
                         dismiss()
                     } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 32))
-                            .foregroundStyle(.white, .white.opacity(0.3))
+                        Image(systemName: "xmark")
+                            .font(.body.weight(.medium))
+                            .foregroundStyle(YBZ.Palette.onPhoto)
+                            .frame(width: YBZ.Space.touchTarget, height: YBZ.Space.touchTarget)
+                            .background(YBZ.Palette.photoPlate, in: Circle())
                     }
-                    .padding(16)
+                    .accessibilityLabel("Close")
+                    .padding(YBZ.Space.s4)
                 }
                 Spacer()
             }
@@ -49,9 +53,11 @@ struct PhotoDetailOverlay: View {
                 Button {
                     showVideoPlayer = true
                 } label: {
-                    Image(systemName: "play.circle.fill")
-                        .font(.system(size: 72))
-                        .foregroundStyle(.white, .black.opacity(0.4))
+                    Image(systemName: "play.fill")
+                        .font(.title)
+                        .foregroundStyle(YBZ.Palette.onPhoto)
+                        .frame(width: 72, height: 72)
+                        .background(YBZ.Palette.photoPlate, in: Circle())
                 }
             }
 
@@ -59,21 +65,21 @@ struct PhotoDetailOverlay: View {
             if photo.mediaType == .livePhoto {
                 VStack {
                     HStack {
-                        Label("LIVE", systemImage: "livephoto")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(.ultraThinMaterial, in: Capsule())
-                            .padding(.leading, 16)
-                            .padding(.top, 16)
+                        Label("Live", systemImage: "livephoto")
+                            .font(YBZ.Font.micro)
+                            .foregroundStyle(YBZ.Palette.onPhoto)
+                            .padding(.horizontal, YBZ.Space.s2)
+                            .padding(.vertical, YBZ.Space.s1)
+                            .background(YBZ.Palette.photoPlate, in: RoundedRectangle(cornerRadius: YBZ.Radius.chip, style: .continuous))
+                            .padding(.leading, YBZ.Space.s4)
+                            .padding(.top, YBZ.Space.s4)
                         Spacer()
                     }
                     Spacer()
                     Text("Touch and hold to play")
-                        .font(.caption)
-                        .foregroundStyle(.white.opacity(0.7))
-                        .padding(.bottom, 24)
+                        .font(YBZ.Font.caption)
+                        .foregroundStyle(Color(white: 0.78))
+                        .padding(.bottom, YBZ.Space.s6)
                 }
             }
         }
@@ -116,6 +122,11 @@ struct PhotoDetailOverlay: View {
 
     // MARK: - Gestures
 
+    /// Return to rest after a gesture: no bounce, and none at all under Reduce Motion.
+    private var snapBack: Animation? {
+        reduceMotion ? nil : .interactiveSpring(response: 0.3, dampingFraction: 1)
+    }
+
     private var zoomGesture: some Gesture {
         MagnificationGesture()
             .onChanged { value in
@@ -125,7 +136,7 @@ struct PhotoDetailOverlay: View {
             .onEnded { _ in
                 lastScale = scale
                 if scale <= 1.0 {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                    withAnimation(snapBack) {
                         scale = 1.0
                         lastScale = 1.0
                         panOffset = .zero
@@ -160,7 +171,7 @@ struct PhotoDetailOverlay: View {
                 if abs(dismissOffset) > 150 {
                     dismiss()
                 } else {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                    withAnimation(snapBack) {
                         dismissOffset = 0
                     }
                 }
@@ -224,7 +235,7 @@ struct VideoPlayerSheet: View {
                     .onAppear { player.play() }
                     .onDisappear { player.pause() }
             } else {
-                ProgressView("Loading video...")
+                ProgressView("Loading video…")
                     .tint(.white)
             }
         }

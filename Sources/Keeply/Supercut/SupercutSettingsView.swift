@@ -34,7 +34,7 @@ enum MaxDuration: Int, CaseIterable, Identifiable {
         case .thirtySeconds: return "30s"
         case .sixtySeconds: return "60s"
         case .ninetySeconds: return "90s"
-        case .twoMinutes: return "2min"
+        case .twoMinutes: return "2 min"
         }
     }
 }
@@ -71,106 +71,117 @@ struct SupercutSettingsView: View {
         Form {
             // Header
             Section {
-                HStack {
+                HStack(spacing: YBZ.Space.s3) {
                     Image(systemName: albumSource.iconName)
-                        .font(.title2)
-                        .foregroundStyle(.tint)
-                        .frame(width: 36, height: 36)
-                    VStack(alignment: .leading, spacing: 2) {
+                        .font(YBZ.Icon.row)
+                        .foregroundStyle(YBZ.Palette.iconInactive)
+                        .frame(width: YBZ.Icon.rowWidth)
+                    VStack(alignment: .leading, spacing: YBZ.Space.half) {
                         Text(albumSource.displayName)
-                            .font(.headline)
-                        Text("\(photoCount) photos")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .font(YBZ.Font.title)
+                            .foregroundStyle(YBZ.Palette.textPrimary)
+                        Text("\(photoCount.formatted()) photos")
+                            .font(YBZ.Font.caption)
+                            .monospacedDigit()
+                            .foregroundStyle(YBZ.Palette.textMuted)
                     }
                 }
+                .padding(.vertical, YBZ.Space.s1)
+            } footer: {
+                Text("Uses up to 200 of the newest photos in this album, cut together in date order.")
             }
+            .ybzRow()
 
             // Cut Speed
             Section {
-                Picker("Cut Speed", selection: $cutSpeed) {
+                Picker("Cut speed", selection: $cutSpeed) {
                     ForEach(CutSpeed.allCases) { speed in
                         Text(speed.displayName).tag(speed)
                     }
                 }
                 .pickerStyle(.menu)
             } header: {
-                Text("Transition Speed")
+                Text("Cuts")
             } footer: {
                 if cutSpeed == .beatMatch {
-                    Text("Photo transitions will sync to the beat of the selected music.")
+                    Text("Each cut lands on a beat of the music you pick.")
                 }
             }
+            .ybzRow()
 
             // Max Duration
-            Section("Video Length") {
-                Picker("Max Duration", selection: $maxDuration) {
+            Section("Length") {
+                Picker("Longest length", selection: $maxDuration) {
                     ForEach(MaxDuration.allCases) { duration in
                         Text(duration.displayName).tag(duration)
                     }
                 }
                 .pickerStyle(.segmented)
             }
+            .ybzRow()
 
             // Music
             Section("Music") {
                 Button {
                     showMusicPicker = true
                 } label: {
-                    HStack {
+                    HStack(spacing: YBZ.Space.s3) {
                         Image(systemName: musicModel.selectedSource.iconName)
-                            .foregroundStyle(.tint)
-                            .frame(width: 28)
+                            .font(YBZ.Icon.row)
+                            .foregroundStyle(YBZ.Palette.iconInactive)
+                            .frame(width: YBZ.Icon.rowWidth)
 
                         if let name = musicModel.selectedTrackName {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: YBZ.Space.half) {
                                 Text(name)
-                                    .font(.body.weight(.medium))
-                                    .foregroundStyle(.primary)
+                                    .font(YBZ.Font.value)
+                                    .foregroundStyle(YBZ.Palette.textPrimary)
                                     .lineLimit(1)
                                 Text(musicModel.selectedSource.displayName)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
+                                    .font(YBZ.Font.caption)
+                                    .foregroundStyle(YBZ.Palette.textMuted)
                             }
                         } else {
-                            Text("No Music")
-                                .foregroundStyle(.primary)
+                            Text("No music")
+                                .font(YBZ.Font.value)
+                                .foregroundStyle(YBZ.Palette.textPrimary)
                         }
 
                         Spacer()
 
                         Text("Change")
-                            .font(.subheadline)
-                            .foregroundStyle(.tint)
+                            .font(YBZ.Font.body)
+                            .foregroundStyle(YBZ.Palette.textMuted)
+                        Image(systemName: "chevron.right")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(YBZ.Palette.textGhost)
                     }
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
+            .ybzRow()
 
             // Generate button
             Section {
                 Button {
                     generateSupercut()
                 } label: {
-                    HStack {
-                        Spacer()
+                    HStack(spacing: YBZ.Space.s2) {
                         if isGenerating {
                             ProgressView()
-                                .tint(.white)
-                                .padding(.trailing, 8)
                         }
-                        Text("Generate Supercut")
-                            .font(.body.weight(.semibold))
-                        Spacer()
+                        Text("Make supercut")
                     }
-                    .padding(.vertical, 4)
                 }
+                .buttonStyle(YBZButtonStyle())
                 .disabled(isGenerating || photoCount == 0)
-                .listRowBackground(Color.accentColor)
-                .foregroundStyle(.white)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
             }
         }
-        .navigationTitle("Supercut Settings")
+        .ybzList()
+        .navigationTitle("Supercut")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showMusicPicker) {
             MusicPickerView(model: musicModel)
@@ -211,6 +222,20 @@ struct SupercutSettingsView: View {
         .onDisappear {
             generationTask?.cancel()
         }
+        #if DEBUG
+        .onAppear {
+            switch ScreenshotMode.screen {
+            case .music:
+                showMusicPicker = true
+            case .supercutProgress:
+                composer.status = "Rendering frames…"
+                composer.progress = 0.42
+                phase = .generating
+            default:
+                break
+            }
+        }
+        #endif
     }
 
     // MARK: - Generate
@@ -236,13 +261,13 @@ struct SupercutSettingsView: View {
             if Task.isCancelled { return }
 
             guard !assets.isEmpty else {
-                composer.error = "No photos found for this album."
+                composer.error = "This album has no photos."
                 return
             }
 
             // 2. Cap the candidate pool, then score with the Vision analyzer.
             let candidates = Array(assets.prefix(Self.maxPhotos)).map { PhotoItem(asset: $0) }
-            composer.status = "Analyzing \(candidates.count) photos..."
+            composer.status = "Scoring \(candidates.count) photos…"
 
             let analyzer = PhotoAnalyzer()
             let scores = await analyzer.analyzeAndRank(candidates) { _ in }
@@ -257,14 +282,14 @@ struct SupercutSettingsView: View {
                 .sorted { ($0.creationDate ?? .distantPast) < ($1.creationDate ?? .distantPast) }
 
             // 4. Load render-quality images for the chosen photos.
-            composer.status = "Loading photos..."
+            composer.status = "Loading photos…"
             await loadRenderImages(for: bestItems)
 
             if Task.isCancelled { return }
 
             let renderable = bestItems.filter { $0.fullImage != nil || $0.mediaType == .video }
             guard !renderable.isEmpty else {
-                composer.error = "Could not load photos to render."
+                composer.error = "The photos could not be loaded. Check that they are downloaded from iCloud and try again."
                 return
             }
 
@@ -310,7 +335,7 @@ struct SupercutSettingsView: View {
                 if index % 10 == 0 {
                     let loaded = index + 1
                     await MainActor.run {
-                        composer.status = "Loading photos... \(loaded)/\(total)"
+                        composer.status = "Loading photos… \(loaded) of \(total)"
                     }
                 }
             }

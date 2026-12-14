@@ -7,6 +7,7 @@ struct ComparisonView: View {
     @EnvironmentObject private var deleteManager: DeleteManager
     @EnvironmentObject private var sessionTracker: SessionTracker
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let groups: [SimilarPhotoGroup]
 
@@ -31,14 +32,16 @@ struct ComparisonView: View {
                 emptyView
             }
         }
+        .ybzPage()
         .navigationTitle("Similar Photos")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 if !showCompletion {
-                    Text("Group \(currentGroupIndex + 1) of \(groups.count)")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    Text("\(currentGroupIndex + 1) of \(groups.count)")
+                        .font(YBZ.Font.caption)
+                        .monospacedDigit()
+                        .foregroundStyle(YBZ.Palette.textMuted)
                 }
             }
         }
@@ -48,128 +51,107 @@ struct ComparisonView: View {
 
     @ViewBuilder
     private func groupReviewView(_ group: SimilarPhotoGroup) -> some View {
-        VStack(spacing: 16) {
-            // Progress bar
-            ProgressView(value: Double(currentGroupIndex), total: Double(groups.count))
-                .tint(.blue)
-                .padding(.horizontal)
+        VStack(spacing: 0) {
+            YBZProgressBar(value: Double(currentGroupIndex) / Double(max(groups.count, 1)), height: 2)
+                .padding(.horizontal, YBZ.Space.pageX)
+                .padding(.top, YBZ.Space.s2)
 
-            // Photos grid
             ScrollView {
-                LazyVGrid(columns: [
-                    GridItem(.flexible(), spacing: 12),
-                    GridItem(.flexible(), spacing: 12)
-                ], spacing: 12) {
-                    ForEach(Array(group.photos.enumerated()), id: \.element.item.id) { index, score in
-                        ComparisonCard(
-                            score: score,
-                            isBest: index == 0,
-                            isSelectedForDeletion: selectedForDeletion.contains(score.item.id),
-                            onTap: {
-                                toggleSelection(score)
-                            }
-                        )
+                VStack(alignment: .leading, spacing: YBZ.Space.s3) {
+                    Text("Best marks the highest-scoring shot. Tap a photo to select it for deletion.")
+                        .font(YBZ.Font.caption)
+                        .foregroundStyle(YBZ.Palette.textMuted)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    LazyVGrid(columns: [
+                        GridItem(.flexible(), spacing: YBZ.Space.s3),
+                        GridItem(.flexible(), spacing: YBZ.Space.s3)
+                    ], spacing: YBZ.Space.s3) {
+                        ForEach(Array(group.photos.enumerated()), id: \.element.item.id) { index, score in
+                            ComparisonCard(
+                                score: score,
+                                isBest: index == 0,
+                                isSelectedForDeletion: selectedForDeletion.contains(score.item.id),
+                                onTap: {
+                                    toggleSelection(score)
+                                }
+                            )
+                        }
                     }
                 }
-                .padding(.horizontal)
+                .padding(.horizontal, YBZ.Space.pageX)
+                .padding(.vertical, YBZ.Space.s4)
             }
 
-            Spacer()
-
-            // Action buttons
-            VStack(spacing: 12) {
+            VStack(spacing: YBZ.Space.s3) {
                 if !selectedForDeletion.isEmpty {
                     Button(action: deleteSelectedAndAdvance) {
-                        HStack {
-                            Image(systemName: "trash")
-                            Text("Delete \(selectedForDeletion.count) & Next")
-                        }
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(Color.red)
-                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        Label(
+                            selectedForDeletion.count == 1 ? "Delete 1, next group" : "Delete \(selectedForDeletion.count), next group",
+                            systemImage: "trash"
+                        )
                     }
+                    .buttonStyle(YBZButtonStyle(kind: .destructive))
                 }
 
-                Button(action: skipGroup) {
-                    Text("Skip Group")
-                        .font(.body.weight(.medium))
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(Color(.secondarySystemGroupedBackground))
-                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                }
+                Button("Skip group", action: skipGroup)
+                    .buttonStyle(YBZButtonStyle(kind: .ghost))
             }
-            .padding(.horizontal)
-            .padding(.bottom, 16)
+            .padding(.horizontal, YBZ.Space.pageX)
+            .padding(.top, YBZ.Space.s3)
+            .padding(.bottom, YBZ.Space.s4)
+            .overlay(alignment: .top) {
+                Rectangle().fill(YBZ.Palette.borderSubtle).frame(height: 1)
+            }
         }
     }
 
     // MARK: - Completion
 
     private var completionView: some View {
-        VStack(spacing: 24) {
+        VStack(alignment: .leading, spacing: YBZ.Space.s4) {
             Spacer()
 
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 64))
-                .foregroundStyle(.green)
+            Image(systemName: "checkmark.circle")
+                .font(YBZ.Icon.message)
+                .foregroundStyle(YBZ.Palette.iconActive)
+                .padding(.bottom, YBZ.Space.s4)
 
-            Text("All Groups Reviewed!")
-                .font(.title2.weight(.bold))
+            Text("All groups reviewed")
+                .font(YBZ.Font.headline)
+                .foregroundStyle(YBZ.Palette.textPrimary)
 
-            VStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: YBZ.Space.s1) {
                 if totalDeleted > 0 {
-                    Text("\(totalDeleted) photos queued for deletion")
-                        .font(.body)
-                        .foregroundStyle(.secondary)
-
-                    Text(SwipeFormatters.fileSize(bytes: totalStorageFreed) + " to be freed")
-                        .font(.body.weight(.medium))
-                        .foregroundStyle(.blue)
+                    Text("\(totalDeleted) photos set aside, \(SwipeFormatters.fileSize(bytes: totalStorageFreed)) to free")
+                        .font(.title3)
+                        .foregroundStyle(YBZ.Palette.textSecondary)
                 }
-
                 Text("\(groups.count) groups reviewed")
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .font(YBZ.Font.body)
+                    .foregroundStyle(YBZ.Palette.textMuted)
             }
+            .monospacedDigit()
 
             Spacer()
+            Spacer()
 
-            Button(action: { dismiss() }) {
-                Text("Done")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .background(Color.blue)
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            }
-            .padding(.horizontal)
-            .padding(.bottom, 16)
+            Button("Done") { dismiss() }
+                .buttonStyle(YBZButtonStyle())
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, YBZ.Space.pageX)
+        .padding(.bottom, YBZ.Space.s4)
     }
 
     // MARK: - Empty
 
     private var emptyView: some View {
-        VStack(spacing: 16) {
-            Spacer()
-            Image(systemName: "photo.on.rectangle.angled")
-                .font(.system(size: 48))
-                .foregroundStyle(.secondary)
-            Text("No similar photo groups found")
-                .font(.title3.weight(.medium))
-            Text("Try a library with more burst or rapid-fire photos.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-            Spacer()
-        }
-        .padding()
+        YBZEmptyState(
+            symbol: "square.stack.3d.down.right",
+            title: "No similar photos found",
+            message: "Groups come from bursts and shots taken seconds apart."
+        )
     }
 
     // MARK: - Actions
@@ -203,13 +185,13 @@ struct ComparisonView: View {
 
     private func advanceGroup() {
         if currentGroupIndex + 1 < groups.count {
-            withAnimation(.easeInOut(duration: 0.3)) {
+            withAnimation(YBZ.Motion.ease(YBZ.Motion.layout, reduceMotion: reduceMotion)) {
                 currentGroupIndex += 1
             }
             // Pre-select non-best photos for deletion in the next group
             preselectNonBest()
         } else {
-            withAnimation(.easeInOut(duration: 0.3)) {
+            withAnimation(YBZ.Motion.ease(YBZ.Motion.layout, reduceMotion: reduceMotion)) {
                 showCompletion = true
             }
         }
@@ -235,87 +217,79 @@ private struct ComparisonCard: View {
     var body: some View {
         Button(action: onTap) {
             VStack(spacing: 0) {
-                // Photo thumbnail
                 ZStack(alignment: .topLeading) {
-                    Group {
-                        if let thumbnail {
-                            Image(uiImage: thumbnail)
-                                .resizable()
-                                .aspectRatio(contentMode: .fill)
-                        } else {
-                            Rectangle()
-                                .fill(Color(.systemGray5))
-                                .overlay {
-                                    ProgressView()
-                                }
+                    // A fixed-size ground with the photo laid over it, so a
+                    // fill-cropped image can never widen the grid column.
+                    Rectangle()
+                        .fill(YBZ.Palette.stateActive)
+                        .frame(height: 180)
+                        .frame(maxWidth: .infinity)
+                        .overlay {
+                            if let thumbnail {
+                                Image(uiImage: thumbnail)
+                                    .resizable()
+                                    .scaledToFill()
+                            }
                         }
-                    }
-                    .frame(height: 180)
-                    .clipped()
+                        .clipped()
 
-                    // Overlays
-                    VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: YBZ.Space.s1) {
                         if isBest {
-                            Label("Best", systemImage: "star.fill")
-                                .font(.caption2.weight(.bold))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 3)
-                                .background(Color.green)
-                                .clipShape(Capsule())
+                            Text("Best")
+                                .font(YBZ.Font.micro)
+                                .foregroundStyle(.black)
+                                .padding(.horizontal, YBZ.Space.s1 + YBZ.Space.half)
+                                .padding(.vertical, YBZ.Space.half)
+                                .background(.white, in: RoundedRectangle(cornerRadius: YBZ.Radius.chip, style: .continuous))
                         }
 
                         Text("\(Int(score.qualityScore * 100))%")
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 3)
-                            .background(Color.black.opacity(0.6))
-                            .clipShape(Capsule())
+                            .font(YBZ.Font.micro)
+                            .monospacedDigit()
+                            .foregroundStyle(YBZ.Palette.onPhoto)
+                            .padding(.horizontal, YBZ.Space.s1 + YBZ.Space.half)
+                            .padding(.vertical, YBZ.Space.half)
+                            .background(YBZ.Palette.photoPlate, in: RoundedRectangle(cornerRadius: YBZ.Radius.chip, style: .continuous))
                     }
-                    .padding(8)
+                    .padding(YBZ.Space.s2)
 
-                    // Red X overlay for selected-for-deletion
                     if isSelectedForDeletion {
-                        Color.red.opacity(0.35)
-                        VStack {
-                            Spacer()
-                            HStack {
-                                Spacer()
-                                Image(systemName: "xmark.circle.fill")
-                                    .font(.system(size: 32))
-                                    .foregroundStyle(.white)
-                                    .shadow(radius: 2)
-                                Spacer()
-                            }
-                            Spacer()
-                        }
+                        Image(systemName: "xmark")
+                            .font(.footnote.weight(.bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 24, height: 24)
+                            .background(YBZ.Palette.errorBorder, in: Circle())
+                            .padding(YBZ.Space.s2)
+                            .frame(maxWidth: .infinity, alignment: .topTrailing)
                     }
                 }
 
-                // Info bar
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: YBZ.Space.half) {
                     Text(SwipeFormatters.fileSize(bytes: score.item.fileSize))
-                        .font(.caption.weight(.medium))
-
+                        .font(YBZ.Font.caption.weight(.medium))
+                        .foregroundStyle(YBZ.Palette.textPrimary)
                     Text(SwipeFormatters.photoDate(score.item.creationDate))
                         .font(.caption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(YBZ.Palette.textMuted)
                 }
+                .monospacedDigit()
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 6)
-                .background(Color(.secondarySystemGroupedBackground))
+                .padding(.horizontal, YBZ.Space.s3)
+                .padding(.vertical, YBZ.Space.s2)
+                .background(YBZ.Palette.surfaceCard)
             }
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: YBZ.Radius.card, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .stroke(
-                        isSelectedForDeletion ? Color.red :
-                            (isBest ? Color.green : Color.clear),
-                        lineWidth: isSelectedForDeletion || isBest ? 2.5 : 0
+                RoundedRectangle(cornerRadius: YBZ.Radius.card, style: .continuous)
+                    .strokeBorder(
+                        isSelectedForDeletion ? YBZ.Palette.errorBorder :
+                            (isBest ? YBZ.Palette.textPrimary : YBZ.Palette.borderSubtle),
+                        lineWidth: isSelectedForDeletion || isBest ? 2 : 1
                     )
             )
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(isSelectedForDeletion ? .isSelected : [])
+            .accessibilityHint(isSelectedForDeletion ? "Selected to delete" : "")
         }
         .buttonStyle(.plain)
         .onAppear { loadThumbnail() }
@@ -354,7 +328,7 @@ struct SimilarPhotosLoadingView: View {
 
     @State private var groups: [SimilarPhotoGroup]?
     @State private var progress: Float = 0
-    @State private var statusMessage = "Preparing..."
+    @State private var statusMessage = "Preparing…"
     @State private var isAnalyzing = true
 
     var body: some View {
@@ -371,27 +345,26 @@ struct SimilarPhotosLoadingView: View {
                 loadingView
             }
         }
+        .ybzPage()
         .navigationTitle("Similar Photos")
         .navigationBarTitleDisplayMode(.inline)
         .task { await startAnalysis() }
     }
 
     private var loadingView: some View {
-        VStack(spacing: 24) {
+        VStack(alignment: .leading, spacing: YBZ.Space.s3) {
             Spacer()
 
-            ProgressView(value: progress)
-                .tint(.blue)
-                .padding(.horizontal, 40)
+            YBZProgressBar(value: Double(progress))
 
             Text(statusMessage)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
+                .font(YBZ.Font.body)
+                .monospacedDigit()
+                .foregroundStyle(YBZ.Palette.textMuted)
 
             Spacer()
         }
-        .padding()
+        .padding(.horizontal, YBZ.Space.s10)
     }
 
     private func startAnalysis() async {

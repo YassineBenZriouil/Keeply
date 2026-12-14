@@ -9,6 +9,8 @@ struct SwipeCardView: View {
     let onLongPress: () -> Void
 
     @AppStorage("settings_haptic_feedback") private var hapticFeedbackEnabled: Bool = true
+    @AppStorage(SettingsKeys.cardStyle) private var cardStyle: String = CardStyle.rounded.rawValue
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var offset: CGFloat = 0
     @State private var isFlyingOff = false
@@ -21,32 +23,39 @@ struct SwipeCardView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            let cardWidth = geometry.size.width - 32
-            let cardHeight = cardWidth * (4.0 / 3.0)
+            let cardWidth = geometry.size.width - (isEdgeToEdge ? 0 : YBZ.Space.s8)
+            let cardHeight = min(cardWidth * (4.0 / 3.0), geometry.size.height)
+            let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
 
             ZStack {
                 // Photo image
                 photoImage
                     .frame(width: cardWidth, height: cardHeight)
-                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                    .background(YBZ.Palette.surfaceCard)
+                    .clipShape(shape)
                     .scaleEffect(zoomScale)
 
                 // Keep overlay (right swipe)
                 if offset > 0 && zoomScale <= 1.0 {
                     keepOverlay
                         .frame(width: cardWidth, height: cardHeight)
-                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                        .clipShape(shape)
                 }
 
                 // Delete overlay (left swipe)
                 if offset < 0 && zoomScale <= 1.0 {
                     deleteOverlay
                         .frame(width: cardWidth, height: cardHeight)
-                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                        .clipShape(shape)
                 }
             }
             .frame(width: cardWidth, height: cardHeight)
-            .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
+            // Depth from a hairline, not a shadow.
+            .overlay {
+                if zoomScale <= 1.0 {
+                    shape.strokeBorder(YBZ.Palette.borderSubtle, lineWidth: 1)
+                }
+            }
             .offset(x: isFlyingOff ? SwipeGestureCalculator.flyOffOffset(direction: flyDirection) : offset)
             .rotationEffect(
                 .degrees(
@@ -63,7 +72,7 @@ struct SwipeCardView: View {
             .simultaneousGesture(pinchGesture)
             .onTapGesture(count: 2) {
                 if zoomScale > 1.0 {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                    withAnimation(snapBack) {
                         zoomScale = 1.0
                         lastZoomScale = 1.0
                     }
@@ -73,6 +82,23 @@ struct SwipeCardView: View {
             }
             .onLongPressGesture(minimumDuration: 0.5) { onLongPress() }
         }
+    }
+
+    // MARK: - Style
+
+    private var isEdgeToEdge: Bool {
+        cardStyle == CardStyle.edgeToEdge.rawValue
+    }
+
+    private var cornerRadius: CGFloat {
+        isEdgeToEdge ? 0 : YBZ.Radius.cardLarge
+    }
+
+    /// The card's return to rest after a drag that did not commit. This is the
+    /// physical feel of the deck, so it stays, but it is critically damped (no
+    /// bounce) and is skipped under Reduce Motion.
+    private var snapBack: Animation? {
+        reduceMotion ? nil : .interactiveSpring(response: 0.3, dampingFraction: 1)
     }
 
     // MARK: - Photo Image
@@ -86,10 +112,11 @@ struct SwipeCardView: View {
                     .aspectRatio(contentMode: .fit)
 
                 if photo.mediaType == .video {
-                    Image(systemName: "play.circle.fill")
-                        .font(.system(size: 56))
-                        .foregroundStyle(.white, .black.opacity(0.4))
-                        .shadow(color: .black.opacity(0.3), radius: 4, y: 2)
+                    Image(systemName: "play.fill")
+                        .font(.title2)
+                        .foregroundStyle(YBZ.Palette.onPhoto)
+                        .frame(width: 56, height: 56)
+                        .background(YBZ.Palette.photoPlate, in: Circle())
 
                     if let duration = photo.duration, duration > 0 {
                         VStack {
@@ -97,13 +124,13 @@ struct SwipeCardView: View {
                             HStack {
                                 Spacer()
                                 Text(SwipeFormatters.duration(seconds: duration))
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundColor(.white)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 4)
-                                    .background(.black.opacity(0.6))
-                                    .clipShape(RoundedRectangle(cornerRadius: 6))
-                                    .padding(8)
+                                    .font(YBZ.Font.micro)
+                                    .monospacedDigit()
+                                    .foregroundStyle(YBZ.Palette.onPhoto)
+                                    .padding(.horizontal, YBZ.Space.s2)
+                                    .padding(.vertical, YBZ.Space.s1)
+                                    .background(YBZ.Palette.photoPlate, in: RoundedRectangle(cornerRadius: YBZ.Radius.chip, style: .continuous))
+                                    .padding(YBZ.Space.s3)
                             }
                         }
                     }
@@ -111,7 +138,7 @@ struct SwipeCardView: View {
             }
         } else {
             Rectangle()
-                .fill(Color(.systemGray5))
+                .fill(YBZ.Palette.surfaceCard)
                 .overlay {
                     ProgressView()
                 }
@@ -121,41 +148,38 @@ struct SwipeCardView: View {
     // MARK: - Overlays
 
     private var keepOverlay: some View {
-        let opacity = SwipeGestureCalculator.overlayOpacity(for: offset, threshold: swipeThreshold)
-        let scale = SwipeGestureCalculator.overlayScale(for: offset, threshold: swipeThreshold)
-
-        return ZStack {
-            Color(red: 52 / 255, green: 199 / 255, blue: 89 / 255)
-                .opacity(opacity)
-
-            VStack(spacing: 8) {
-                Image(systemName: "checkmark")
-                    .font(.system(size: 60, weight: .bold))
-                Text("KEEP")
-                    .font(.system(size: 24, weight: .bold, design: .rounded))
-            }
-            .foregroundColor(.white)
-            .scaleEffect(scale)
-            .opacity(opacity / 0.7)
-        }
+        decisionOverlay(
+            symbol: "checkmark",
+            label: "Keep",
+            fill: YBZ.Palette.actionBg,
+            ink: YBZ.Palette.actionText
+        )
     }
 
+    /// The delete side is the one place a full red wash is used: it marks the
+    /// destructive half of the gesture while the finger is still down.
     private var deleteOverlay: some View {
+        decisionOverlay(
+            symbol: "xmark",
+            label: "Delete",
+            fill: YBZ.Palette.errorBorder,
+            ink: .white
+        )
+    }
+
+    private func decisionOverlay(symbol: String, label: String, fill: Color, ink: Color) -> some View {
         let opacity = SwipeGestureCalculator.overlayOpacity(for: offset, threshold: swipeThreshold)
-        let scale = SwipeGestureCalculator.overlayScale(for: offset, threshold: swipeThreshold)
 
         return ZStack {
-            Color(red: 255 / 255, green: 59 / 255, blue: 48 / 255)
-                .opacity(opacity)
+            fill.opacity(opacity)
 
-            VStack(spacing: 8) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 60, weight: .bold))
-                Text("DELETE")
-                    .font(.system(size: 24, weight: .bold, design: .rounded))
+            VStack(spacing: YBZ.Space.s2) {
+                Image(systemName: symbol)
+                    .font(.system(size: 44, weight: .semibold))
+                Text(label)
+                    .font(.title2.weight(.semibold))
             }
-            .foregroundColor(.white)
-            .scaleEffect(scale)
+            .foregroundStyle(ink)
             .opacity(opacity / 0.7)
         }
     }
@@ -171,7 +195,7 @@ struct SwipeCardView: View {
             .onEnded { _ in
                 lastZoomScale = zoomScale
                 if zoomScale <= 1.05 {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                    withAnimation(snapBack) {
                         zoomScale = 1.0
                         lastZoomScale = 1.0
                     }
@@ -210,7 +234,7 @@ struct SwipeCardView: View {
                     mediumHaptic()
                     flyOff(direction: direction)
                 } else {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                    withAnimation(snapBack) {
                         offset = 0
                         wasPastThreshold = false
                     }

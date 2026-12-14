@@ -16,7 +16,8 @@ struct HistoryPanelView: View {
                     historyList
                 }
             }
-            .navigationTitle("Swipe History")
+            .ybzPage()
+            .navigationTitle("History")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -32,18 +33,11 @@ struct HistoryPanelView: View {
     // MARK: - Empty State
 
     private var emptyState: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "clock")
-                .font(.system(size: 40))
-                .foregroundStyle(.tertiary)
-            Text("No swipe history yet")
-                .font(.headline)
-                .foregroundStyle(.secondary)
-            Text("Your swipe decisions will appear here")
-                .font(.subheadline)
-                .foregroundStyle(.tertiary)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        YBZEmptyState(
+            symbol: "clock",
+            title: "No decisions yet",
+            message: "Each photo you keep or set aside shows up here, newest first."
+        )
     }
 
     // MARK: - History List
@@ -52,59 +46,47 @@ struct HistoryPanelView: View {
         List {
             ForEach(swipeHistory.reversedEntries) { entry in
                 historyRow(entry: entry)
+                    .listRowBackground(YBZ.Palette.bgPage)
+                    .listRowSeparatorTint(YBZ.Palette.borderSubtle)
             }
         }
         .listStyle(.plain)
+        .scrollContentBackground(.hidden)
     }
 
     // MARK: - History Row
 
     private func historyRow(entry: SwipeHistoryEntry) -> some View {
-        HStack(spacing: 12) {
-            AssetThumbnailView(asset: entry.photo.asset, side: 50)
-                .frame(width: 50, height: 50)
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        let wasDeleted = entry.action == .deleted
 
-            // Info
-            VStack(alignment: .leading, spacing: 4) {
-                actionLabel(for: entry.action)
+        return HStack(spacing: YBZ.Space.s3) {
+            AssetThumbnailView(asset: entry.photo.asset, side: 48)
+                .frame(width: 48, height: 48)
+                .clipShape(RoundedRectangle(cornerRadius: YBZ.Radius.tab, style: .continuous))
+
+            VStack(alignment: .leading, spacing: YBZ.Space.half) {
+                HStack(spacing: YBZ.Space.s1 + YBZ.Space.half) {
+                    Image(systemName: wasDeleted ? "xmark" : "checkmark")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(YBZ.Palette.iconInactive)
+                    Text(wasDeleted ? "Set aside" : "Kept")
+                        .font(YBZ.Font.value)
+                        .foregroundStyle(YBZ.Palette.textPrimary)
+                }
                 Text(formatTime(entry.timestamp))
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(YBZ.Font.caption)
+                    .monospacedDigit()
+                    .foregroundStyle(YBZ.Palette.textMuted)
             }
 
             Spacer()
 
-            // Undo button
-            Button {
+            Button(wasDeleted ? "Keep" : "Delete") {
                 coordinator.toggle(entry: entry)
-            } label: {
-                Text(entry.action == .deleted ? "Restore" : "Delete")
-                    .font(.caption.weight(.semibold))
-                    .foregroundColor(entry.action == .deleted ? .green : .red)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(
-                        (entry.action == .deleted ? Color.green : Color.red)
-                            .opacity(0.12)
-                    )
-                    .clipShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(YBZButtonStyle(kind: wasDeleted ? .ghost : .destructive, fullWidth: false, compact: true))
         }
-        .padding(.vertical, 4)
-    }
-
-    // MARK: - Action Label
-
-    private func actionLabel(for action: SwipeAction) -> some View {
-        HStack(spacing: 4) {
-            Image(systemName: action == .kept ? "checkmark.circle.fill" : "xmark.circle.fill")
-                .font(.caption)
-            Text(action == .kept ? "Kept" : "Deleted")
-                .font(.subheadline.weight(.medium))
-        }
-        .foregroundColor(action == .kept ? .green : .red)
+        .padding(.vertical, YBZ.Space.s1)
     }
 
     // MARK: - Time Formatter

@@ -19,34 +19,30 @@ struct DeletionReviewView: View {
     var body: some View {
         NavigationView {
             VStack(spacing: 0) {
-                // Summary bar
-                HStack {
-                    Text("\(deleteManager.trashQueue.count) photos")
-                        .font(.subheadline.weight(.semibold))
-                    Spacer()
-                    Text(SwipeFormatters.fileSize(bytes: deleteManager.queuedStorageBytes))
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 12)
-                .background(Color(.systemGray6))
-
-                // Be explicit about where the photos actually go. iOS routes every
-                // PhotoKit deletion through Recently Deleted and there is no API to
-                // bypass it, so promising anything stronger would be a lie.
-                Label(
-                    "These move to Recently Deleted in the Photos app. iOS keeps them for 30 days so you can get them back.",
-                    systemImage: "clock.arrow.circlepath"
-                )
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                // Photo grid
                 ScrollView {
+                    VStack(alignment: .leading, spacing: YBZ.Space.s3) {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(countLabel)
+                                .font(YBZ.Font.title)
+                                .foregroundStyle(YBZ.Palette.textPrimary)
+                            Spacer()
+                            Text(SwipeFormatters.fileSize(bytes: deleteManager.queuedStorageBytes))
+                                .font(YBZ.Font.value)
+                                .monospacedDigit()
+                                .foregroundStyle(YBZ.Palette.textMuted)
+                        }
+
+                        // Be explicit about where the photos actually go. iOS routes every
+                        // PhotoKit deletion through Recently Deleted and there is no API to
+                        // bypass it, so promising anything stronger would be a lie.
+                        Text("They move to Recently Deleted in Photos, where iOS keeps them for 30 days.")
+                            .font(YBZ.Font.caption)
+                            .foregroundStyle(YBZ.Palette.textMuted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.horizontal, YBZ.Space.pageX)
+                    .padding(.vertical, YBZ.Space.s4)
+
                     LazyVGrid(columns: columns, spacing: 2) {
                         ForEach(deleteManager.trashQueue, id: \.id) { photo in
                             AssetThumbnailView(asset: photo.asset)
@@ -55,8 +51,7 @@ struct DeletionReviewView: View {
                     }
                 }
 
-                // Bottom action buttons
-                VStack(spacing: 8) {
+                VStack(spacing: YBZ.Space.s3) {
                     Button {
                         isDeleting = true
                         sessionTracker.endSession()
@@ -65,42 +60,35 @@ struct DeletionReviewView: View {
                             deleteComplete = true
                         }
                     } label: {
-                        HStack {
+                        HStack(spacing: YBZ.Space.s2) {
                             if isDeleting {
                                 ProgressView()
-                                    .tint(.white)
                             } else {
-                                Image(systemName: "trash.fill")
-                                Text(deleteComplete ? "Deleted" : "Delete \(deleteManager.trashQueue.count) Photos")
+                                Image(systemName: "trash")
+                                Text(deleteComplete ? "Deleted" : "Delete \(countLabel)")
                             }
                         }
-                        .font(.headline)
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 54)
-                        .background(deleteComplete ? Color.gray : Color(red: 255 / 255, green: 59 / 255, blue: 48 / 255))
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
                     }
+                    .buttonStyle(YBZButtonStyle(kind: .destructive))
                     .disabled(isDeleting || deleteComplete || deleteManager.trashQueue.isEmpty)
 
                     if deleteComplete {
-                        Button {
+                        Button("Done") {
                             dismiss()
-                        } label: {
-                            Text("Done")
-                                .font(.headline)
-                                .foregroundColor(.primary)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 54)
-                                .background(Color(.systemGray5))
-                                .clipShape(RoundedRectangle(cornerRadius: 14))
                         }
+                        .buttonStyle(YBZButtonStyle())
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 12)
+                .padding(.horizontal, YBZ.Space.pageX)
+                .padding(.top, YBZ.Space.s3)
+                .padding(.bottom, YBZ.Space.s4)
+                .background(YBZ.Palette.bgPage)
+                .overlay(alignment: .top) {
+                    Rectangle().fill(YBZ.Palette.borderSubtle).frame(height: 1)
+                }
             }
-            .navigationTitle("Review Deletions")
+            .ybzPage()
+            .navigationTitle("Review")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -110,5 +98,10 @@ struct DeletionReviewView: View {
                 }
             }
         }
+    }
+
+    private var countLabel: String {
+        let count = deleteManager.trashQueue.count
+        return count == 1 ? "1 photo" : "\(count) photos"
     }
 }

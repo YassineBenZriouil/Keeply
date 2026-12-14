@@ -74,7 +74,7 @@ enum AlbumSource: Hashable {
     /// SF Symbol icon name for this source.
     var iconName: String {
         switch self {
-        case .smartCleanup: return "wand.and.stars"
+        case .smartCleanup: return "viewfinder"
         case .allPhotos: return "photo.on.rectangle.angled"
         case .recents: return "clock"
         case .screenshots: return "camera.viewfinder"
@@ -88,7 +88,7 @@ enum AlbumSource: Hashable {
         case .album: return "rectangle.stack"
         case .duplicates: return "plus.square.on.square"
         case .similarPhotos: return "square.stack.3d.down.right"
-        case .autoClean: return "gearshape.2"
+        case .autoClean: return "line.3.horizontal.decrease"
         }
     }
 

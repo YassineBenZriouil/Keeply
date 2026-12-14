@@ -45,9 +45,9 @@ struct PhotoAccessRequestView: View {
     var body: some View {
         PhotoAccessMessage(
             symbol: "photo.on.rectangle.angled",
-            title: "Let Keeply see your photos",
-            message: "Keeply needs access to your photo library so you can swipe through photos and choose which ones to delete. Nothing is ever uploaded, and nothing is deleted until you confirm.",
-            actionTitle: "Allow Photo Access"
+            title: "Keeply needs your photos",
+            message: "To show your library one photo at a time, Keeply needs access to it. Nothing leaves your iPhone, and nothing is deleted until you confirm.",
+            actionTitle: "Allow photo access"
         ) {
             permissionManager.requestAccess { _ in }
         }
@@ -66,11 +66,11 @@ struct PhotoAccessDeniedView: View {
 
     var body: some View {
         PhotoAccessMessage(
-            symbol: "lock.circle",
+            symbol: "lock",
             title: isRestricted ? "Photo access is restricted" : "Photo access is off",
             message: isRestricted
                 ? "Photo library access is blocked by a restriction on this device, such as Screen Time or a device management profile. Keeply can't show your photos until that restriction is lifted."
-                : "Keeply can't show your photos yet. Turn on photo access in Settings and everything will be here waiting — nothing is uploaded, and nothing is deleted until you confirm.",
+                : "Keeply can't show your photos. Turn on access in Settings > Keeply > Photos. Nothing leaves your iPhone, and nothing is deleted until you confirm.",
             actionTitle: isRestricted ? nil : "Open Settings"
         ) {
             permissionManager.openSettings()
@@ -85,18 +85,20 @@ struct PhotoAccessDeniedView: View {
 /// selection rather than silently showing a near-empty library.
 struct LimitedAccessBanner: View {
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: YBZ.Space.s3) {
             Image(systemName: "photo.badge.checkmark")
-                .font(.title3)
-                .foregroundStyle(.orange)
+                .font(YBZ.Icon.row)
+                .foregroundStyle(YBZ.Palette.iconInactive)
+                .frame(width: YBZ.Icon.rowWidth)
                 .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 4) {
-                Text("You've shared some photos")
-                    .font(.subheadline.weight(.semibold))
-                Text("Keeply can only see the photos you picked. Add more to clean the rest of your library.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: YBZ.Space.s1) {
+                Text("Keeply sees only some photos")
+                    .font(YBZ.Font.title)
+                    .foregroundStyle(YBZ.Palette.textPrimary)
+                Text("You picked which photos to share. Add more to clean the rest of your library.")
+                    .font(YBZ.Font.caption)
+                    .foregroundStyle(YBZ.Palette.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -105,13 +107,10 @@ struct LimitedAccessBanner: View {
             Button("Manage") {
                 PhotoLibraryPresenter.presentLimitedPicker()
             }
-            .font(.subheadline.weight(.semibold))
-            .buttonStyle(.bordered)
+            .buttonStyle(YBZButtonStyle(kind: .ghost, fullWidth: false, compact: true))
             .accessibilityHint("Choose which photos Keeply can access")
         }
-        .padding(14)
-        .background(Color.orange.opacity(0.10))
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .ybzCard()
     }
 }
 
@@ -126,41 +125,36 @@ private struct PhotoAccessMessage: View {
     let action: () -> Void
 
     var body: some View {
-        VStack(spacing: 20) {
+        VStack(alignment: .leading, spacing: YBZ.Space.s4) {
             Spacer()
 
             Image(systemName: symbol)
-                .font(.system(size: 56))
-                .foregroundStyle(.tint)
+                .font(YBZ.Icon.message)
+                .foregroundStyle(YBZ.Palette.iconActive)
+                .padding(.bottom, YBZ.Space.s4)
                 .accessibilityHidden(true)
 
             Text(title)
-                .font(.title2.weight(.bold))
-                .multilineTextAlignment(.center)
+                .font(YBZ.Font.headline)
+                .foregroundStyle(YBZ.Palette.textPrimary)
 
             Text(message)
-                .font(.body)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
+                .font(.title3)
+                .foregroundStyle(YBZ.Palette.textMuted)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 8)
+
+            Spacer()
+            Spacer()
 
             if let actionTitle {
-                Button(action: action) {
-                    Text(actionTitle)
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                }
-                .buttonStyle(.borderedProminent)
-                .padding(.top, 4)
+                Button(actionTitle, action: action)
+                    .buttonStyle(YBZButtonStyle())
             }
-
-            Spacer()
-            Spacer()
         }
-        .padding(.horizontal, 32)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.horizontal, YBZ.Space.pageX)
+        .padding(.bottom, YBZ.Space.s8)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .ybzPage()
     }
 }
 

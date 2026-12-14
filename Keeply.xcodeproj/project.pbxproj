@@ -55,6 +55,7 @@
 		CB2DD5BC001A0DC4DAFF7853 /* AutoCleanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E018E45286038F1CC490655C /* AutoCleanView.swift */; };
 		CF9B261DF593E7835E029F09 /* PhotoAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = E46930B173D702AEEDE01380 /* PhotoAnalyzer.swift */; };
 		D08BAF7ABFB42319BD328184 /* CleanupRuleEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6ABC6B491369524D51A665B2 /* CleanupRuleEngine.swift */; };
+		D1B3D65DC68FD2ADB50FC17C /* YBZ.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDA8468241A3656CFCA68874 /* YBZ.swift */; };
 		DB18CEADA44BFA2C65B5891C /* PhotoItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87720B3126681922D5150CD5 /* PhotoItem.swift */; };
 		DC8E9497394300FD73A0CFE2 /* AlbumCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53D1B65A414881C0CCCD4C95 /* AlbumCard.swift */; };
 		E5B8183A7663C756D4B7784E /* PhotoLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E28648F167A9E638E653CB /* PhotoLoader.swift */; };
@@ -140,6 +141,7 @@
 		D60149EFBC787A88CFF56F11 /* CardStackLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardStackLayout.swift; sourceTree = "<group>"; };
 		DA3514139278051CBE29CD36 /* StorageBreakdownView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageBreakdownView.swift; sourceTree = "<group>"; };
 		DD68D5FC7A8652287A74A352 /* SwipeCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeCoordinator.swift; sourceTree = "<group>"; };
+		DDA8468241A3656CFCA68874 /* YBZ.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YBZ.swift; sourceTree = "<group>"; };
 		E01031A7FF97C7CB828D0089 /* SessionTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionTracker.swift; sourceTree = "<group>"; };
 		E018E45286038F1CC490655C /* AutoCleanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoCleanView.swift; sourceTree = "<group>"; };
 		E23CBDE0717FED76B6CE955E /* KeeplyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeeplyApp.swift; sourceTree = "<group>"; };
@@ -187,6 +189,7 @@
 				595C37AB5B5145D2CBE5D1CE /* PrivacyInfo.xcprivacy */,
 				E44188B5FEA0826188B96108 /* App */,
 				CBBD1B6EED96FA91B4F75175 /* Core */,
+				EA4078985FE6D21C113B21FF /* Design */,
 				2EE4BC407D2A06F8066A72C3 /* Models */,
 				281392E5BDA6699DE1C1A26F /* Resources */,
 				6BF8BEA5E9F155C9121F3BAC /* Supercut */,
@@ -310,6 +313,14 @@
 				9C7E533872E6D7F8CBB62824 /* ScreenshotMode.swift */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		EA4078985FE6D21C113B21FF /* Design */ = {
+			isa = PBXGroup;
+			children = (
+				DDA8468241A3656CFCA68874 /* YBZ.swift */,
+			);
+			path = Design;
 			sourceTree = "<group>";
 		};
 		FF407878CF7A43FC044F0915 /* Swipe */ = {
@@ -522,6 +533,7 @@
 				0863D5D4D2FBA94B1B9927B7 /* SwipeGestureCalculator.swift in Sources */,
 				B42B3BB3856C33A36829A41A /* SwipeHistory.swift in Sources */,
 				049260887DA82F60B983DAA9 /* SwipeView.swift in Sources */,
+				D1B3D65DC68FD2ADB50FC17C /* YBZ.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

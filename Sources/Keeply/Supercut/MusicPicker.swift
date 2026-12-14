@@ -134,8 +134,8 @@ struct MusicPickerView: View {
 
                 if let message = model.pickerMessage {
                     Text(message)
-                        .font(.footnote)
-                        .foregroundStyle(.orange)
+                        .font(YBZ.Font.caption)
+                        .foregroundStyle(YBZ.Palette.errorText)
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal)
@@ -155,7 +155,8 @@ struct MusicPickerView: View {
                 }
                 .frame(maxHeight: .infinity)
             }
-            .navigationTitle("Choose Music")
+            .ybzPage()
+            .navigationTitle("Music")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -174,25 +175,26 @@ struct MusicPickerView: View {
     // MARK: - No Music
 
     private var noMusicView: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "speaker.slash")
-                .font(.largeTitle)
-                .foregroundStyle(.secondary)
-            Text("No music will be added to the supercut.")
-                .foregroundStyle(.secondary)
-            Button("Confirm No Music") {
+        VStack(spacing: YBZ.Space.s4) {
+            YBZEmptyState(
+                symbol: "speaker.slash",
+                title: "No music",
+                message: "The supercut will be silent."
+            )
+            .frame(maxHeight: 200)
+            Button("Use no music") {
                 model.clearSelection()
                 dismiss()
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(YBZButtonStyle())
+            .padding(.horizontal, YBZ.Space.pageX)
         }
-        .padding()
     }
 
     // MARK: - Apple Music
 
     private var appleMusicView: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: YBZ.Space.s4) {
             if let name = model.selectedTrackName, model.selectedSource == .appleMusic {
                 selectedTrackRow(name: name)
             }
@@ -201,10 +203,9 @@ struct MusicPickerView: View {
                 showAppleMusicPicker = true
             } label: {
                 Label("Choose from Apple Music", systemImage: "music.note")
-                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
-            .padding(.horizontal)
+            .buttonStyle(YBZButtonStyle(kind: .ghost))
+            .padding(.horizontal, YBZ.Space.pageX)
 
             Spacer()
         }
@@ -217,7 +218,7 @@ struct MusicPickerView: View {
     // MARK: - Files
 
     private var filesView: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: YBZ.Space.s4) {
             if let name = model.selectedTrackName, model.selectedSource == .files {
                 selectedTrackRow(name: name)
             }
@@ -225,11 +226,10 @@ struct MusicPickerView: View {
             Button {
                 showFilePicker = true
             } label: {
-                Label("Choose Audio File", systemImage: "folder")
-                    .frame(maxWidth: .infinity)
+                Label("Choose an audio file", systemImage: "folder")
             }
-            .buttonStyle(.bordered)
-            .padding(.horizontal)
+            .buttonStyle(YBZButtonStyle(kind: .ghost))
+            .padding(.horizontal, YBZ.Space.pageX)
 
             Spacer()
         }
@@ -244,23 +244,24 @@ struct MusicPickerView: View {
     private func selectedTrackRow(name: String) -> some View {
         HStack {
             Image(systemName: "music.note")
-                .foregroundStyle(.tint)
+                .font(YBZ.Icon.row)
+                .foregroundStyle(YBZ.Palette.iconInactive)
+                .frame(width: YBZ.Icon.rowWidth)
             Text(name)
-                .font(.body.weight(.medium))
+                .font(YBZ.Font.value)
+                .foregroundStyle(YBZ.Palette.textPrimary)
                 .lineLimit(1)
             Spacer()
             // Was a "Change" button with an empty action — interactive-looking and
             // inert. Re-picking is what the button below the row already does, so
             // this slot clears the selection instead.
-            Button("Remove", role: .destructive) {
+            Button("Remove") {
                 model.clearSelection()
             }
-            .font(.caption)
+            .buttonStyle(YBZButtonStyle(kind: .ghost, fullWidth: false, compact: true))
         }
-        .padding()
-        .background(Color.accentColor.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .padding(.horizontal)
+        .ybzCard()
+        .padding(.horizontal, YBZ.Space.pageX)
     }
 
 }

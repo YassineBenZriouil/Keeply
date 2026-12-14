@@ -47,9 +47,12 @@ struct CardStack: View {
     private func backCard(photo: PhotoItem, depth: Int) -> some View {
         AssetThumbnailView(asset: photo.asset, side: 420)
             .aspectRatio(3.0 / 4.0, contentMode: .fit)
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .shadow(color: .black.opacity(0.12), radius: 8, y: 4)
-            .padding(.horizontal, 16)
+            .clipShape(RoundedRectangle(cornerRadius: YBZ.Radius.cardLarge, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: YBZ.Radius.cardLarge, style: .continuous)
+                    .strokeBorder(YBZ.Palette.borderSubtle, lineWidth: 1)
+            }
+            .padding(.horizontal, YBZ.Space.s4)
             .scaleEffect(CardStackLayout.scale(forIndex: depth))
             .offset(y: CardStackLayout.yOffset(forIndex: depth))
             .allowsHitTesting(false)

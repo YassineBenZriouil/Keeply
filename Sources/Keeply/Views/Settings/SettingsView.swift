@@ -14,6 +14,7 @@ struct SettingsView: View {
     @AppStorage(SettingsKeys.cardStyle) private var cardStyle: String = CardStyle.rounded.rawValue
     @AppStorage(SettingsKeys.cleanupReminders) private var cleanupReminders: Bool = false
     @AppStorage(SettingsKeys.reminderFrequency) private var reminderFrequency: String = ReminderFrequency.weekly.rawValue
+    @AppStorage(AppearancePreference.storageKey) private var appearance: String = AppearancePreference.system.rawValue
 
     @State private var showResetConfirmation = false
     @State private var showClearQueueConfirmation = false
@@ -37,6 +38,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Sorting")
                 }
+                .ybzRow()
 
                 // MARK: - Behavior
                 Section {
@@ -50,6 +52,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Behavior")
                 }
+                .ybzRow()
 
                 // MARK: - Deletion
                 Section {
@@ -59,9 +62,15 @@ struct SettingsView: View {
                 } footer: {
                     Text("Keeply never deletes anything until you confirm. Confirmed photos move to the Photos app's Recently Deleted album, where iOS keeps them for 30 days so you can recover them. To free the space immediately, empty Recently Deleted in the Photos app.")
                 }
+                .ybzRow()
 
                 // MARK: - Appearance
                 Section {
+                    Picker("Theme", selection: $appearance) {
+                        ForEach(AppearancePreference.allCases) { option in
+                            Text(option.displayName).tag(option.rawValue)
+                        }
+                    }
                     Picker("Card style", selection: $cardStyle) {
                         ForEach(CardStyle.allCases) { style in
                             Text(style.displayName).tag(style.rawValue)
@@ -70,10 +79,11 @@ struct SettingsView: View {
                 } header: {
                     Text("Appearance")
                 }
+                .ybzRow()
 
                 // MARK: - Reminders
                 Section {
-                    Toggle("Cleanup Reminders", isOn: $cleanupReminders)
+                    Toggle("Cleanup reminders", isOn: $cleanupReminders)
                         .onChange(of: cleanupReminders) { enabled in
                             if enabled {
                                 let freq = ReminderFrequency(rawValue: reminderFrequency) ?? .weekly
@@ -97,46 +107,49 @@ struct SettingsView: View {
                 } header: {
                     Text("Reminders")
                 } footer: {
-                    Text("Get notified to review and clean up new photos in your library.")
+                    Text("A reminder to go through the photos you took since your last session.")
                 }
+                .ybzRow()
 
                 // MARK: - Session History
                 Section {
-                    LabeledContent("Photos Reviewed") {
+                    LabeledContent("Photos reviewed") {
                         Text(formatNumber(sessionTracker.lifetimeStats.totalPhotosReviewed))
                             .monospacedDigit()
                     }
-                    LabeledContent("Photos Cleaned") {
+                    LabeledContent("Photos deleted") {
                         Text(formatNumber(sessionTracker.lifetimeStats.totalDeleted))
                             .monospacedDigit()
                     }
-                    LabeledContent("Storage Freed") {
+                    LabeledContent("Space freed") {
                         Text(StorageFormatter.humanReadable(bytes: sessionTracker.lifetimeStats.totalStorageFreed))
                             .monospacedDigit()
                     }
-                    LabeledContent("Total Sessions") {
+                    LabeledContent("Sessions") {
                         Text(formatNumber(sessionTracker.lifetimeStats.totalSessions))
                             .monospacedDigit()
                     }
                 } header: {
-                    Label("Session History", systemImage: "chart.bar.fill")
+                    Text("Totals")
                 }
+                .ybzRow()
 
                 // MARK: - Data
                 Section {
                     Button(role: .destructive) {
                         showResetConfirmation = true
                     } label: {
-                        Label("Reset Statistics", systemImage: "arrow.counterclockwise")
+                        Text("Reset totals")
                     }
                     Button(role: .destructive) {
                         showClearQueueConfirmation = true
                     } label: {
-                        Label("Clear Deleted Queue", systemImage: "trash.slash")
+                        Text("Clear the set-aside list")
                     }
                 } header: {
                     Text("Data")
                 }
+                .ybzRow()
 
                 // MARK: - About
                 Section {
@@ -147,9 +160,11 @@ struct SettingsView: View {
                 } header: {
                     Text("About")
                 } footer: {
-                    Text("Privacy: everything stays on your iPhone. Keeply has no servers and collects nothing.")
+                    Text("Everything stays on your iPhone. Keeply has no servers and collects nothing.")
                 }
+                .ybzRow()
             }
+            .ybzList()
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -159,7 +174,7 @@ struct SettingsView: View {
                     }
                 }
             }
-            .alert("Reset Statistics?", isPresented: $showResetConfirmation) {
+            .alert("Reset your totals?", isPresented: $showResetConfirmation) {
                 Button("Cancel", role: .cancel) {}
                 Button("Reset", role: .destructive) {
                     let generator = UINotificationFeedbackGenerator()
@@ -167,15 +182,15 @@ struct SettingsView: View {
                     resetLifetimeStats()
                 }
             } message: {
-                Text("This will permanently reset all your lifetime statistics. This cannot be undone.")
+                Text("Photos reviewed, deleted, space freed and sessions go back to zero. Your photos are not touched.")
             }
-            .alert("Clear Deleted Queue?", isPresented: $showClearQueueConfirmation) {
+            .alert("Clear the set-aside list?", isPresented: $showClearQueueConfirmation) {
                 Button("Cancel", role: .cancel) {}
                 Button("Clear", role: .destructive) {
                     deleteManager.clearQueue()
                 }
             } message: {
-                Text("This will remove all photos from the deletion queue without deleting them.")
+                Text("The photos stay in your library. Nothing is deleted.")
             }
         }
     }

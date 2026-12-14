@@ -21,7 +21,6 @@ struct BulkSelectView: View {
     @State private var selectedIDs: Set<String> = []
     @State private var isLoading = true
     @State private var detailPhoto: PhotoItem?
-    @State private var showDetail = false
     @State private var showReview = false
     @State private var thumbnailCache: [String: UIImage] = [:]
 
@@ -44,6 +43,7 @@ struct BulkSelectView: View {
                 gridContent
             }
         }
+        .ybzPage()
         .navigationTitle(albumName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -52,16 +52,17 @@ struct BulkSelectView: View {
                     Button {
                         selectAll()
                     } label: {
-                        Label("Select All", systemImage: "checkmark.circle.fill")
+                        Label("Select all", systemImage: "checkmark.circle")
                     }
                     Button {
                         deselectAll()
                     } label: {
-                        Label("Deselect All", systemImage: "circle")
+                        Label("Deselect all", systemImage: "circle")
                     }
                 } label: {
                     Image(systemName: "ellipsis.circle")
-                        .font(.body.weight(.medium))
+                        .font(.body)
+                        .foregroundStyle(YBZ.Palette.iconActive)
                 }
             }
         }
@@ -70,10 +71,10 @@ struct BulkSelectView: View {
                 bottomBar
             }
         }
-        .fullScreenCover(isPresented: $showDetail) {
-            if let photo = detailPhoto {
-                PhotoDetailOverlay(photo: photo)
-            }
+        // `item:` rather than `isPresented:` + `if let`: the latter can build the
+        // cover before the photo is set and present an empty screen.
+        .fullScreenCover(item: $detailPhoto) { photo in
+            PhotoDetailOverlay(photo: photo)
         }
         .navigationDestination(isPresented: $showReview) {
             ReviewGridView()
@@ -87,24 +88,16 @@ struct BulkSelectView: View {
     // MARK: - Subviews
 
     private var loadingState: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: YBZ.Space.s3) {
             ProgressView()
-                .scaleEffect(1.2)
-            Text("Loading photos...")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            Text("Loading photos…")
+                .font(YBZ.Font.body)
+                .foregroundStyle(YBZ.Palette.textMuted)
         }
     }
 
     private var emptyState: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "photo.on.rectangle.angled")
-                .font(.system(size: 48))
-                .foregroundStyle(.tertiary)
-            Text("No photos found")
-                .font(.headline)
-                .foregroundStyle(.secondary)
-        }
+        YBZEmptyState(symbol: "photo.on.rectangle.angled", title: "This album has no photos")
     }
 
     private var gridContent: some View {
@@ -131,34 +124,33 @@ struct BulkSelectView: View {
     }
 
     private var bottomBar: some View {
-        VStack(spacing: 0) {
-            Divider()
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("\(selectedIDs.count) selected")
-                        .font(.headline)
-                    Text(selectedSizeText)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-
-                Spacer()
-
-                Button {
-                    addSelectedToTrash()
-                } label: {
-                    Label("Delete Selected", systemImage: "trash")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 10)
-                        .background(Color.red, in: Capsule())
-                }
+        HStack(spacing: YBZ.Space.s4) {
+            VStack(alignment: .leading, spacing: YBZ.Space.half) {
+                Text("\(selectedIDs.count) selected")
+                    .font(YBZ.Font.title)
+                    .monospacedDigit()
+                    .foregroundStyle(YBZ.Palette.textPrimary)
+                Text(selectedSizeText)
+                    .font(YBZ.Font.caption)
+                    .monospacedDigit()
+                    .foregroundStyle(YBZ.Palette.textMuted)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
+
+            Spacer()
+
+            Button {
+                addSelectedToTrash()
+            } label: {
+                Label("Delete selected", systemImage: "trash")
+            }
+            .buttonStyle(YBZButtonStyle(kind: .destructive, fullWidth: false))
         }
-        .background(.ultraThinMaterial)
+        .padding(.horizontal, YBZ.Space.pageX)
+        .padding(.vertical, YBZ.Space.s3)
+        .background(YBZ.Palette.surfaceChrome)
+        .overlay(alignment: .top) {
+            Rectangle().fill(YBZ.Palette.borderDefault).frame(height: 1)
+        }
     }
 
     // MARK: - Computed
@@ -210,7 +202,6 @@ struct BulkSelectView: View {
             DispatchQueue.main.async {
                 item.fullImage = image
                 self.detailPhoto = item
-                self.showDetail = true
             }
         }
     }
@@ -272,21 +263,16 @@ private struct BulkSelectCell: View {
                         .frame(width: geo.size.width, height: geo.size.width)
                         .clipped()
                 } else {
-                    Color(.secondarySystemFill)
-                        .overlay(
-                            ProgressView()
-                                .scaleEffect(0.6)
-                        )
+                    YBZ.Palette.stateActive
                 }
 
                 // Selection overlay
                 if isSelected {
-                    Color.blue.opacity(0.25)
+                    YBZ.Palette.photoPlate.opacity(0.6)
                     Image(systemName: "checkmark.circle.fill")
                         .font(.title3)
-                        .foregroundStyle(.white)
-                        .shadow(radius: 2)
-                        .padding(6)
+                        .foregroundStyle(.black, .white)
+                        .padding(YBZ.Space.s2)
                 }
 
                 // Video duration badge
@@ -296,18 +282,22 @@ private struct BulkSelectCell: View {
                         HStack {
                             Spacer()
                             Text(SwipeFormatters.duration(seconds: asset.duration))
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(.black.opacity(0.6), in: Capsule())
-                                .padding(4)
+                                .font(YBZ.Font.micro)
+                                .monospacedDigit()
+                                .foregroundStyle(YBZ.Palette.onPhoto)
+                                .padding(.horizontal, YBZ.Space.s1 + YBZ.Space.half)
+                                .padding(.vertical, YBZ.Space.half)
+                                .background(YBZ.Palette.photoPlate, in: RoundedRectangle(cornerRadius: YBZ.Radius.chip, style: .continuous))
+                                .padding(YBZ.Space.s1)
                         }
                     }
                 }
             }
             .frame(width: geo.size.width, height: geo.size.width)
             .contentShape(Rectangle())
+            .accessibilityElement()
+            .accessibilityLabel("Photo")
+            .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
             .onTapGesture {
                 onTap()
             }

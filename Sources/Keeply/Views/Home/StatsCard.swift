@@ -1,115 +1,60 @@
 import SwiftUI
 
+/// Lifetime totals on Home. With no history yet it explains the one gesture the
+/// app is built on, next to the app's mark.
 struct StatsCard: View {
     let photosDeleted: Int
     let storageFreed: Int64
-
-    @State private var animatedDeletedCount: Int = 0
-    @State private var animatedStorageFreed: Int64 = 0
-    @State private var hasAnimated = false
 
     private var hasActivity: Bool {
         photosDeleted > 0
     }
 
     var body: some View {
-        ZStack(alignment: .topTrailing) {
-            // Subtle gradient background
-            LinearGradient(
-                colors: [Color.blue.opacity(0.08), Color.purple.opacity(0.08)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-
-            // Decorative sparkle
-            Image(systemName: "sparkles")
-                .font(.system(size: 28))
-                .foregroundStyle(.blue.opacity(0.12))
-                .padding(16)
-
-            VStack(spacing: 16) {
-                if hasActivity {
-                    HStack(spacing: 24) {
-                        statColumn(
-                            value: "\(animatedDeletedCount)",
-                            label: "Photos Cleaned"
-                        )
-                        Divider()
-                            .frame(height: 48)
-                        statColumn(
-                            value: StorageFormatter.humanReadable(bytes: animatedStorageFreed),
-                            label: "Storage Freed"
-                        )
+        Group {
+            if hasActivity {
+                HStack(alignment: .top, spacing: YBZ.Space.s4) {
+                    figure(photosDeleted.formatted(), label: photosDeleted == 1 ? "photo cleaned" : "photos cleaned")
+                    Rectangle()
+                        .fill(YBZ.Palette.borderSubtle)
+                        .frame(width: 1)
+                    figure(StorageFormatter.humanReadable(bytes: storageFreed), label: "freed so far")
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            } else {
+                HStack(alignment: .center, spacing: YBZ.Space.s4) {
+                    KeeplyMark(size: 48, background: YBZ.Palette.surfaceCard)
+                    VStack(alignment: .leading, spacing: YBZ.Space.s1) {
+                        Text("Right keeps, left sets aside")
+                            .font(YBZ.Font.title)
+                            .foregroundStyle(YBZ.Palette.textPrimary)
+                        Text("Pick an album below. Nothing is deleted until you confirm.")
+                            .font(YBZ.Font.caption)
+                            .foregroundStyle(YBZ.Palette.textMuted)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                } else {
-                    VStack(spacing: 8) {
-                        Text("0")
-                            .font(.system(size: 48, weight: .bold, design: .rounded))
-                            .foregroundStyle(.primary)
-                        Text("photos cleaned")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                        Text("Start swiping to free up space")
-                            .font(.caption)
-                            .foregroundStyle(.tertiary)
-                    }
+                    Spacer(minLength: 0)
                 }
             }
-            .frame(maxWidth: .infinity)
-            .padding(24)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(Color.primary.opacity(0.04), lineWidth: 1)
-        )
-        .onAppear {
-            animateCountUp()
-        }
-        .onChange(of: photosDeleted) { _ in
-            animateCountUp()
-        }
-        .onChange(of: storageFreed) { _ in
-            animateCountUp()
-        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .ybzCard(padding: YBZ.Space.s5)
+        .accessibilityElement(children: .combine)
     }
 
-    private func animateCountUp() {
-        guard hasActivity else {
-            animatedDeletedCount = 0
-            animatedStorageFreed = 0
-            return
-        }
-
-        animatedDeletedCount = 0
-        animatedStorageFreed = 0
-
-        let totalSteps = 20
-        let stepDuration: TimeInterval = 0.03
-
-        for step in 1...totalSteps {
-            DispatchQueue.main.asyncAfter(deadline: .now() + stepDuration * Double(step)) {
-                let fraction = Double(step) / Double(totalSteps)
-                // Ease-out curve
-                let eased = 1.0 - pow(1.0 - fraction, 3)
-                animatedDeletedCount = Int(Double(photosDeleted) * eased)
-                animatedStorageFreed = Int64(Double(storageFreed) * eased)
-            }
-        }
-    }
-
-    private func statColumn(value: String, label: String) -> some View {
-        VStack(spacing: 4) {
+    private func figure(_ value: String, label: String) -> some View {
+        VStack(alignment: .leading, spacing: YBZ.Space.s1) {
             Text(value)
-                .font(.system(size: 48, weight: .bold, design: .rounded))
-                .foregroundStyle(.primary)
+                .font(YBZ.Font.display)
+                .monospacedDigit()
+                .foregroundStyle(YBZ.Palette.textPrimary)
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
             Text(label)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .font(YBZ.Font.caption)
+                .foregroundStyle(YBZ.Palette.textMuted)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

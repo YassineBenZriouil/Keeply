@@ -26,7 +26,7 @@ enum CutSpeed: String, CaseIterable, Identifiable {
         case .fast: return "Fast"
         case .medium: return "Medium"
         case .slow: return "Slow"
-        case .beatMatch: return "Match Beat"
+        case .beatMatch: return "On the beat"
         }
     }
 }
@@ -36,7 +36,7 @@ enum CutSpeed: String, CaseIterable, Identifiable {
 /// Composes a montage video from a collection of photos and videos using AVFoundation.
 final class SupercutComposer: ObservableObject {
     @Published var progress: Float = 0
-    @Published var status: String = "Preparing..."
+    @Published var status: String = "Preparing…"
     @Published var isComplete = false
     @Published var outputURL: URL?
     @Published var error: String?
@@ -77,7 +77,7 @@ final class SupercutComposer: ObservableObject {
             // Compute cut durations per item.
             let cutDurations: [Double]
             if cutSpeed == .beatMatch, let url = musicURL {
-                updateStatus("Analyzing beats...")
+                updateStatus("Finding the beat…")
                 let beats = await detectBeats(in: url, maxDuration: maxDuration)
                 cutDurations = beatDurations(beats: beats, itemCount: photos.count, maxDuration: maxDuration)
             } else {
@@ -91,7 +91,7 @@ final class SupercutComposer: ObservableObject {
             let totalDuration = cutDurations.reduce(0, +)
 
             // Write intermediate clip via AVAssetWriter.
-            updateStatus("Rendering frames...")
+            updateStatus("Rendering frames…")
             let rawVideoURL = try await writeRawVideo(
                 photos: photos,
                 durations: cutDurations,
@@ -99,7 +99,7 @@ final class SupercutComposer: ObservableObject {
             )
 
             // Compose final output with optional audio.
-            updateStatus("Mixing audio...")
+            updateStatus("Mixing audio…")
             let finalURL = try await mixAudio(
                 videoURL: rawVideoURL,
                 musicURL: musicURL,
@@ -127,7 +127,7 @@ final class SupercutComposer: ObservableObject {
     @MainActor
     private func reset() {
         progress = 0
-        status = "Preparing..."
+        status = "Preparing…"
         isComplete = false
         outputURL = nil
         error = nil

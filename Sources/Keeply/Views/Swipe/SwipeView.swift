@@ -8,7 +8,6 @@ struct SwipeView: View {
 
     @Environment(\.dismiss) private var dismiss
 
-    @State private var showDetail = false
     @State private var detailPhoto: PhotoItem?
     @State private var showSessionComplete = false
     @State private var showDoneConfirmation = false
@@ -37,39 +36,41 @@ struct SwipeView: View {
 
     var body: some View {
         ZStack {
-            Color(.systemBackground)
+            YBZ.Palette.bgPage
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
-                // Progress bar
-                progressBar
-
                 // Top bar
                 topBar
-                    .padding(.horizontal, 16)
-                    .padding(.top, 8)
+                    .padding(.horizontal, YBZ.Space.s4)
+                    .padding(.top, YBZ.Space.s2)
 
-                Spacer(minLength: 16)
+                // Progress through the album
+                YBZProgressBar(value: Double(photoLoader.progress), height: 2)
+                    .padding(.horizontal, YBZ.Space.pageX)
+                    .padding(.top, YBZ.Space.s3)
+
+                Spacer(minLength: YBZ.Space.s4)
 
                 // Card stack
                 cardStackSection
 
                 // Photo info
                 photoInfoBar
-                    .padding(.top, 8)
+                    .padding(.top, YBZ.Space.s3)
 
-                Spacer(minLength: 16)
+                Spacer(minLength: YBZ.Space.s4)
 
                 // Action buttons
                 actionButtons
-                    .padding(.bottom, 24)
+                    .padding(.bottom, YBZ.Space.s6)
             }
         }
         .navigationBarHidden(true)
-        .fullScreenCover(isPresented: $showDetail) {
-            if let photo = detailPhoto {
-                PhotoDetailOverlay(photo: photo)
-            }
+        // `item:` rather than `isPresented:` + `if let`: the latter can build the
+        // cover before the photo is set and present an empty screen.
+        .fullScreenCover(item: $detailPhoto) { photo in
+            PhotoDetailOverlay(photo: photo)
         }
         .fullScreenCover(isPresented: $showSessionComplete) {
             SessionCompleteView()
@@ -95,6 +96,10 @@ struct SwipeView: View {
             // cannot disagree about what "High" means.
             let stored = UserDefaults.standard.string(forKey: SettingsKeys.swipeSensitivity)
             swipeThreshold = SwipeSensitivity(rawValue: stored ?? "").defaulted.threshold
+
+            #if DEBUG
+            openRequestedScreenshotState()
+            #endif
         }
         .onChange(of: photoLoader.currentPhoto == nil) { isNil in
             if isNil && photoLoader.currentIndex >= photoLoader.totalCount && photoLoader.totalCount > 0 {
@@ -103,26 +108,11 @@ struct SwipeView: View {
         }
     }
 
-    // MARK: - Progress Bar
-
-    private var progressBar: some View {
-        GeometryReader { geometry in
-            Rectangle()
-                .fill(Color.accentColor)
-                .frame(
-                    width: geometry.size.width * CGFloat(photoLoader.progress),
-                    height: 3
-                )
-                .animation(.easeInOut(duration: 0.3), value: photoLoader.progress)
-        }
-        .frame(height: 3)
-    }
-
     // MARK: - Top Bar
 
     private var topBar: some View {
         HStack {
-            HStack(spacing: 16) {
+            HStack(spacing: 0) {
                 Button {
                     if !deleteManager.trashQueue.isEmpty {
                         showCancelAlert = true
@@ -131,37 +121,43 @@ struct SwipeView: View {
                     }
                 } label: {
                     Image(systemName: "xmark")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundColor(.primary)
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(YBZ.Palette.iconActive)
+                        .frame(width: YBZ.Space.touchTarget, height: YBZ.Space.touchTarget)
                 }
-                .alert("Cancel Session?", isPresented: $showCancelAlert) {
-                    Button("Keep Reviewing", role: .cancel) { }
-                    Button("Cancel", role: .destructive) {
+                .accessibilityLabel("Close")
+                .alert("Stop this session?", isPresented: $showCancelAlert) {
+                    Button("Keep reviewing", role: .cancel) { }
+                    Button("Stop", role: .destructive) {
                         deleteManager.clearQueue()
                         dismiss()
                     }
                 } message: {
-                    Text("Your \(deleteManager.trashQueue.count) selected photos won't be deleted.")
+                    Text("The \(deleteManager.trashQueue.count) photos you set aside stay in your library.")
                 }
 
                 Button {
                     showHistoryPanel = true
                 } label: {
                     Image(systemName: "clock.arrow.circlepath")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundColor(.primary)
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(swipeHistory.canUndo ? YBZ.Palette.iconActive : YBZ.Palette.textDisabled)
+                        .frame(width: YBZ.Space.touchTarget, height: YBZ.Space.touchTarget)
                 }
-                .opacity(swipeHistory.canUndo ? 1 : 0.4)
+                .accessibilityLabel("History")
             }
 
             Spacer()
 
-            VStack(spacing: 2) {
+            VStack(spacing: YBZ.Space.half) {
                 Text(albumName)
-                    .font(.subheadline.weight(.semibold))
-                Text(photoLoader.totalCount > 0 ? "\(photoLoader.currentIndex + 1) of \(photoLoader.totalCount)" : "Loading...")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(YBZ.Font.title)
+                    .foregroundStyle(YBZ.Palette.textPrimary)
+                    .lineLimit(1)
+                Text(photoLoader.totalCount > 0 ? "\(photoLoader.currentIndex + 1) of \(photoLoader.totalCount)" : "Loading…")
+                    .font(YBZ.Font.caption)
+                    .monospacedDigit()
+                    .foregroundStyle(YBZ.Palette.textMuted)
             }
 
             Spacer()
@@ -171,22 +167,18 @@ struct SwipeView: View {
                 Button {
                     showDoneConfirmation = true
                 } label: {
-                    HStack(spacing: 4) {
-                        Text("Done")
-                            .font(.subheadline.weight(.semibold))
-                        Text("\(deleteManager.trashQueue.count)")
-                            .font(.caption2.weight(.bold))
-                            .foregroundColor(.white)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(Color(red: 255 / 255, green: 59 / 255, blue: 48 / 255))
-                            .clipShape(Capsule())
+                    HStack(spacing: YBZ.Space.s2) {
+                        Text("Review")
+                            .font(YBZ.Font.buttonGhost)
+                            .foregroundStyle(YBZ.Palette.textPrimary)
+                        YBZCountChip(count: deleteManager.trashQueue.count)
                     }
-                    .foregroundColor(.primary)
+                    .frame(minWidth: YBZ.Space.touchTarget * 2, minHeight: YBZ.Space.touchTarget, alignment: .trailing)
                 }
+                .accessibilityLabel("Review \(deleteManager.trashQueue.count) photos set aside")
             } else {
                 Color.clear
-                    .frame(width: 18, height: 18)
+                    .frame(width: YBZ.Space.touchTarget * 2, height: YBZ.Space.touchTarget)
             }
         }
     }
@@ -196,30 +188,24 @@ struct SwipeView: View {
     private var cardStackSection: some View {
         Group {
             if photoLoader.isLoading {
-                VStack(spacing: 16) {
+                VStack(spacing: YBZ.Space.s3) {
                     ProgressView()
-                        .scaleEffect(1.5)
-                    Text(albumSource == .smartCleanup ? "Analyzing your photos..." : "Loading photos...")
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
+                    Text(albumSource == .smartCleanup ? "Looking for blurry and badly framed photos…" : "Loading photos…")
+                        .font(YBZ.Font.body)
+                        .foregroundStyle(YBZ.Palette.textMuted)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if photoLoader.totalCount == 0 {
-                VStack(spacing: 12) {
-                    Image(systemName: "photo.on.rectangle.angled")
-                        .font(.system(size: 48))
-                        .foregroundStyle(.tertiary)
-                    Text("No photos found")
-                        .font(.headline)
-                        .foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                YBZEmptyState(
+                    symbol: "photo.on.rectangle.angled",
+                    title: "Nothing to review here",
+                    message: albumSource == .smartCleanup ? "No blurry or badly framed photos found." : "This album has no photos."
+                )
             } else {
                 CardStack(
                     swipeThreshold: swipeThreshold,
                     onShowDetail: { photo in
                         detailPhoto = photo
-                        showDetail = true
                     },
                     coordinator: coordinator
                 )
@@ -234,25 +220,22 @@ struct SwipeView: View {
     private var photoInfoBar: some View {
         Group {
             if let photo = photoLoader.currentPhoto {
-                HStack(spacing: 12) {
+                HStack(spacing: YBZ.Space.s3) {
                     if let date = photo.creationDate {
                         Text(SwipeFormatters.photoDate(date))
-                            .font(.caption)
-                            .foregroundColor(.secondary)
                     }
 
                     if photo.fileSize > 0 {
                         Text(SwipeFormatters.fileSize(bytes: photo.fileSize))
-                            .font(.caption)
-                            .foregroundColor(.secondary)
                     }
 
                     if let duration = photo.duration, duration > 0 {
                         Text(SwipeFormatters.duration(seconds: duration))
-                            .font(.caption)
-                            .foregroundColor(.secondary)
                     }
                 }
+                .font(YBZ.Font.caption)
+                .monospacedDigit()
+                .foregroundStyle(YBZ.Palette.textMuted)
             }
         }
     }
@@ -260,40 +243,36 @@ struct SwipeView: View {
     // MARK: - Action Buttons
 
     private var actionButtons: some View {
-        HStack(spacing: 32) {
-            // Delete button
+        HStack(spacing: YBZ.Space.s8) {
+            // Delete: the destructive side, outlined in red, never filled.
             Button {
                 if let photo = photoLoader.currentPhoto {
                     coordinator.record(.deleted, photo: photo)
                 }
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 28, weight: .bold))
-                    .foregroundColor(.white)
+                    .font(.title2.weight(.medium))
+                    .foregroundStyle(YBZ.Palette.errorBorder)
                     .frame(width: 64, height: 64)
-                    .background(Color(red: 255 / 255, green: 59 / 255, blue: 48 / 255))
-                    .clipShape(Circle())
-                    .shadow(color: .black.opacity(0.15), radius: 4, y: 2)
+                    .overlay(Circle().strokeBorder(YBZ.Palette.errorBorder, lineWidth: 1.5))
+                    .contentShape(Circle())
             }
+            .buttonStyle(PressDownButtonStyle())
+            .accessibilityLabel("Delete")
 
             // Center stack: undo on top, share below
-            VStack(spacing: 8) {
-                // Undo button (only visible when available)
+            VStack(spacing: YBZ.Space.s2) {
                 Button {
                     coordinator.undo()
                 } label: {
-                    Image(systemName: "arrow.uturn.backward")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundColor(.secondary)
-                        .frame(width: 44, height: 44)
-                        .background(Color(.systemGray5))
-                        .clipShape(Circle())
+                    secondaryCircle(symbol: "arrow.uturn.backward")
                 }
+                .buttonStyle(PressDownButtonStyle())
                 .opacity(swipeHistory.canUndo ? 1 : 0)
                 .disabled(!swipeHistory.canUndo)
-                .animation(.easeInOut(duration: 0.2), value: swipeHistory.canUndo)
+                .ybzAnimation(YBZ.Motion.focus, value: swipeHistory.canUndo)
+                .accessibilityLabel("Undo")
 
-                // Share button (only visible when there's a current photo)
                 Button {
                     guard let photo = photoLoader.currentPhoto else { return }
                     isPreparingShare = true
@@ -303,37 +282,33 @@ struct SwipeView: View {
                         showShareSheet = shareItem != nil
                     }
                 } label: {
-                    Group {
-                        if isPreparingShare {
-                            ProgressView()
-                        } else {
-                            Image(systemName: "square.and.arrow.up")
-                                .font(.system(size: 16, weight: .semibold))
-                        }
+                    if isPreparingShare {
+                        ProgressView()
+                            .frame(width: YBZ.Space.touchTarget, height: YBZ.Space.touchTarget)
+                    } else {
+                        secondaryCircle(symbol: "square.and.arrow.up")
                     }
-                    .foregroundColor(.secondary)
-                    .frame(width: 36, height: 36)
-                    .background(Color(.systemGray5))
-                    .clipShape(Circle())
                 }
+                .buttonStyle(PressDownButtonStyle())
                 .opacity(photoLoader.currentPhoto != nil ? 1 : 0)
                 .disabled(photoLoader.currentPhoto == nil || isPreparingShare)
+                .accessibilityLabel("Share")
             }
 
-            // Keep button
+            // Keep: the primary action, plain white on black (black on light).
             Button {
                 if let photo = photoLoader.currentPhoto {
                     coordinator.record(.kept, photo: photo)
                 }
             } label: {
                 Image(systemName: "checkmark")
-                    .font(.system(size: 28, weight: .bold))
-                    .foregroundColor(.white)
+                    .font(.title2.weight(.medium))
+                    .foregroundStyle(YBZ.Palette.actionText)
                     .frame(width: 64, height: 64)
-                    .background(Color(red: 52 / 255, green: 199 / 255, blue: 89 / 255))
-                    .clipShape(Circle())
-                    .shadow(color: .black.opacity(0.15), radius: 4, y: 2)
+                    .background(YBZ.Palette.actionBg, in: Circle())
             }
+            .buttonStyle(PressDownButtonStyle())
+            .accessibilityLabel("Keep")
         }
         .sheet(isPresented: $showShareSheet) {
             if let shareItem {
@@ -341,4 +316,41 @@ struct SwipeView: View {
             }
         }
     }
+
+    private func secondaryCircle(symbol: String) -> some View {
+        Image(systemName: symbol)
+            .font(.body.weight(.medium))
+            .foregroundStyle(YBZ.Palette.iconActive)
+            .frame(width: YBZ.Space.touchTarget, height: YBZ.Space.touchTarget)
+            .overlay(Circle().strokeBorder(YBZ.Palette.borderInput, lineWidth: 1))
+            .contentShape(Circle())
+    }
+
+    #if DEBUG
+    /// Makes a few decisions and opens the screen the capture script asked for.
+    private func openRequestedScreenshotState() {
+        guard let screen = ScreenshotMode.screen,
+              [.history, .detail, .deletionReview, .sessionComplete].contains(screen) else { return }
+        Task { @MainActor in
+            for _ in 0..<60 where photoLoader.currentPhoto?.thumbnail == nil {
+                try? await Task.sleep(nanoseconds: 100_000_000)
+            }
+            if ScreenshotMode.needsSwipes {
+                let actions: [SwipeAction] = [.deleted, .kept, .deleted, .deleted, .kept, .deleted]
+                for action in actions {
+                    guard let photo = photoLoader.currentPhoto else { break }
+                    coordinator.record(action, photo: photo)
+                }
+            }
+            switch screen {
+            case .history: showHistoryPanel = true
+            case .deletionReview: showDoneConfirmation = true
+            case .sessionComplete: showSessionComplete = true
+            case .detail:
+                detailPhoto = photoLoader.currentPhoto
+            default: break
+            }
+        }
+    }
+    #endif
 }

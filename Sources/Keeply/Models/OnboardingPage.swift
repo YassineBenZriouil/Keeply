@@ -9,21 +9,21 @@ struct OnboardingPage: Identifiable {
     static let allPages: [OnboardingPage] = [
         OnboardingPage(
             id: 0,
-            iconName: "hand.draw",
+            iconName: "checkmark.rectangle.stack",
             title: "Swipe to clean",
-            subtitle: "Right to keep. Left to delete."
+            subtitle: "Swipe right to keep a photo, left to set it aside. Nothing is deleted until you confirm."
         ),
         OnboardingPage(
             id: 1,
             iconName: "photo.on.rectangle.angled",
             title: "Pick your mess",
-            subtitle: "Choose an album or smart collection to clean up."
+            subtitle: "Start with one album, one month, your screenshots, or the blurry and badly framed shots."
         ),
         OnboardingPage(
             id: 2,
-            iconName: "chart.bar.fill",
+            iconName: "internaldrive",
             title: "Free up space",
-            subtitle: "Track how much storage you've reclaimed."
+            subtitle: "See what takes up space in your library and how much each session gives back."
         )
     ]
 }

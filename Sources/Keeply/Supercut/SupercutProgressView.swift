@@ -7,60 +7,45 @@ struct SupercutProgressView: View {
     let onComplete: (URL) -> Void
 
     var body: some View {
-        VStack(spacing: 32) {
+        VStack(alignment: .leading, spacing: YBZ.Space.s4) {
             Spacer()
 
-            // Progress ring
-            ZStack {
-                Circle()
-                    .stroke(Color(.systemGray5), lineWidth: 8)
-                    .frame(width: 120, height: 120)
+            Text("Making your supercut")
+                .font(YBZ.Font.headline)
+                .foregroundStyle(YBZ.Palette.textPrimary)
 
-                Circle()
-                    .trim(from: 0, to: CGFloat(composer.progress))
-                    .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 8, lineCap: .round))
-                    .frame(width: 120, height: 120)
-                    .rotationEffect(.degrees(-90))
-                    .animation(.easeInOut(duration: 0.3), value: composer.progress)
+            Text(composer.progress, format: .percent.precision(.fractionLength(0)))
+                .font(YBZ.Font.figureLarge)
+                .monospacedDigit()
+                .foregroundStyle(YBZ.Palette.textPrimary)
 
-                Text("\(Int(composer.progress * 100))%")
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
-                    .foregroundColor(.primary)
-            }
+            YBZProgressBar(value: Double(composer.progress))
 
-            // Status text
             Text(composer.status)
-                .font(.subheadline.weight(.medium))
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
+                .font(YBZ.Font.body)
+                .monospacedDigit()
+                .foregroundStyle(YBZ.Palette.textMuted)
 
-            // Error display
             if let error = composer.error {
                 Text(error)
-                    .font(.subheadline)
-                    .foregroundColor(.red)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 32)
+                    .font(YBZ.Font.body)
+                    .foregroundStyle(YBZ.Palette.errorText)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             Spacer()
+            Spacer()
 
-            // Cancel button
-            Button {
+            Button("Cancel") {
                 composer.cancel()
                 onCancel()
-            } label: {
-                Text("Cancel")
-                    .font(.headline)
-                    .foregroundColor(.primary)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 54)
-                    .background(Color(.systemGray5))
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
             }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 24)
+            .buttonStyle(YBZButtonStyle(kind: .ghost))
         }
+        .padding(.horizontal, YBZ.Space.pageX)
+        .padding(.bottom, YBZ.Space.s6)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .ybzPage()
         .onChange(of: composer.isComplete) { complete in
             if complete, let url = composer.outputURL {
                 onComplete(url)
