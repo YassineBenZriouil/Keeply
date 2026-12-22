@@ -38,6 +38,7 @@ Run from the repo root.
 | `xcodebuild -project Keeply.xcodeproj -scheme Keeply -destination 'generic/platform=iOS Simulator' build CODE_SIGNING_ALLOWED=NO` | Simulator build, no signing needed |
 | `xcodebuild test -project Keeply.xcodeproj -scheme Keeply -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -testLanguage en -testRegion US CODE_SIGNING_ALLOWED=NO` | Unit tests (`Tests/KeeplyTests`), headless |
 | `xcodebuild -project Keeply.xcodeproj -scheme Keeply -destination 'generic/platform=iOS' -configuration Debug -derivedDataPath build -allowProvisioningUpdates build` | Signed build for a real iPhone (app at `build/Build/Products/Debug-iphoneos/Keeply.app`; `build/` is gitignored) |
+| `scripts/build_unsigned_ipa.sh [output.ipa]` | Unsigned Release `Keeply.ipa` (default `build/Keeply.ipa`) for sideloading with AltStore or Sideloadly; the file the landing page offers. Installs nothing |
 | `xcrun devicectl list devices` | Find the connected iPhone's identifier |
 | `xcrun devicectl device install app --device <id> build/Build/Products/Debug-iphoneos/Keeply.app` | Install the signed build on that iPhone |
 
