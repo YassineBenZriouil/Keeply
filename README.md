@@ -17,7 +17,7 @@ Swipe right to keep a photo, left to set it aside, and confirm when you are done
   <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-1d1d1f?style=flat-square" />
 </p>
 
-**[Website](https://ybz-keeply.vercel.app)** · [Highlights](#highlights) · [Features](#features) · [See it in action](#see-it-in-action) · [Install](#install) · [Privacy](#privacy) · [Architecture](#architecture) · [Credits](#credits)
+**[Website](https://keeply.benzriouil.com)** · [Highlights](#highlights) · [Features](#features) · [See it in action](#see-it-in-action) · [Install](#install) · [Privacy](#privacy) · [Architecture](#architecture) · [Credits](#credits)
 
 <br />
 
@@ -218,7 +218,7 @@ Keeply is an iPhone app for the thousands of photos you never get round to sorti
 
 ## Install
 
-Keeply is not on the App Store. You build it with Xcode and install it on your own iPhone, which takes about ten minutes the first time ([or read the guide on the website](https://ybz-keeply.vercel.app)).
+Keeply is not on the App Store. You build it with Xcode and install it on your own iPhone, which takes about ten minutes the first time ([or read the guide on the website](https://keeply.benzriouil.com)).
 
 ### What you need
 
@@ -321,8 +321,8 @@ MIT. See [LICENSE](LICENSE). The original SwipeClean copyright stays with Mark S
 
 ## Author
 
-Made by **Yassine Ben Zriouil**: [ybz.vercel.app](https://ybz.vercel.app) · [GitHub @YassineBenZriouil](https://github.com/YassineBenZriouil)
+Made by **Yassine Ben Zriouil**: [yassine.benzriouil.com](https://yassine.benzriouil.com) · [GitHub @YassineBenZriouil](https://github.com/YassineBenZriouil)
 
 ---
 
-<div align="center"><sub>Made with care by <a href="https://ybz.vercel.app">YBZ</a>.</sub></div>
+<div align="center"><sub>Made with care by <a href="https://yassine.benzriouil.com">YBZ</a>.</sub></div>

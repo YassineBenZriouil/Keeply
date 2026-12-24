@@ -229,5 +229,5 @@ struct SettingsView: View {
 
 /// The author's site, linked from Settings > About.
 enum KeeplyLinks {
-    static let author = URL(string: "https://ybz.vercel.app")!
+    static let author = URL(string: "https://yassine.benzriouil.com")!
 }

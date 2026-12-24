@@ -9,7 +9,7 @@ Keeply started as SwipeClean by Mark Santos (MIT). His copyright stays in `LICEN
 ## Rules
 
 - **Git:** work directly on `main`. Never create branches or worktrees. Never mention Claude or any AI in a commit message (no `Co-Authored-By` trailer, no "Generated with" line).
-- **Never put the author's email address anywhere** (code, docs, plist, commits you write). The author credit is Yassine Ben Zriouil, linking to `https://ybz.vercel.app` (`SettingsView.swift`).
+- **Never put the author's email address anywhere** (code, docs, plist, commits you write). The author credit is Yassine Ben Zriouil, linking to `https://yassine.benzriouil.com` (`SettingsView.swift`).
 - **No GitHub or repo link in the app UI.**
 - **Keep the MIT credit to Mark Santos in `LICENSE`.** Don't edit or remove it.
 - **Markdown filenames are uppercase** (`README.md`, `CLAUDE.md`).
